@@ -4,7 +4,7 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/", "destination": "/factory.html" }
+    { "source": "/", "destination": "/showcase.html" }
   ],
   "headers": [
     {

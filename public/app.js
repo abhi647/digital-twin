@@ -2,6 +2,20 @@ const $ = (s) => document.querySelector(s)
 let runId, result, events = [], playing = false, timer, sceneApi
 
 function initScene() {
+  const embedded = $('#factory-view')
+  if (embedded) return {
+    setCamera(mode) {
+      const f = embedded.contentWindow?.factory
+      if (!f?.camTo) return
+      const views = {
+        overview: { az: -0.78, el: 0.62, dist: 32, target: [0, 1, 0] },
+        top: { az: 0, el: 1.53, dist: 35, target: [0, 0, 0] },
+        floor: { az: -1.52, el: 0.18, dist: 18, target: [-2, 1.2, 0] },
+      }
+      f.camTo(views[mode], 0.8)
+    },
+    setStates() {},
+  }
   const canvas = $('#scene')
   try {
     if (new URLSearchParams(location.search).get('fallback') === '1') throw new Error('Requested 2D fallback')

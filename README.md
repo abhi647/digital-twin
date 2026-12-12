@@ -8,7 +8,7 @@ A standalone, synthetic operations workbench for the decision: can a fictional b
 - Baseline, faster-filler, and parallel-case-packer presets; 30 matching default seeds; deterministic fixture.
 - Local SQLite persistence with immutable input snapshots and restart-safe results.
 - Versioned JSON/CSV API, polling, paginated events, strict input bounds, and OpenAPI.
-- 3D workbench with three camera presets, trace playback, state overlay, and automatic 2D fallback.
+- Detailed Airsup 3D packaging hall with enclosed filler, vision labeler, guarded case packer, fenced palletizing robot, operators, conveyors, cases, safety infrastructure, three camera presets, and trace playback. A 2D fallback remains available when WebGL is unavailable.
 - Standalone HTTP-to-CSV integration example and ERP staging schema.
 
 This is a synthetic engineering demonstrator, not a validated customer twin. Customer use requires measured cycle-time distributions, failure/repair histories, yields, buffer definitions, shift calendars, material-accounting reconciliation, site acceptance criteria, and security/integration review.
@@ -22,7 +22,7 @@ npm test
 npm start
 ```
 
-Open `http://127.0.0.1:3000`. Data is stored in `data/runs.sqlite`. Override with `TWIN_DATA_DIR`; bind externally only deliberately with `HOST=0.0.0.0`.
+Open `http://127.0.0.1:3000` in a WebGL-capable browser. Data is stored in `data/runs.sqlite`. Override with `TWIN_DATA_DIR`; bind externally only deliberately with `HOST=0.0.0.0`.
 
 ## API quick start
 

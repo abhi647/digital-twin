@@ -13,6 +13,12 @@
         "brotli": 1323
       },
       {
+        "file": "public/gallery/css/gallery.css",
+        "raw": 882,
+        "gzip": 474,
+        "brotli": 361
+      },
+      {
         "file": "public/gallery/css/app.css",
         "raw": 6542,
         "gzip": 2083,
@@ -25,28 +31,22 @@
         "brotli": 118031
       },
       {
-        "file": "public/gallery/css/gallery.css",
-        "raw": 882,
-        "gzip": 474,
-        "brotli": 361
-      },
-      {
         "file": "public/gallery/js/app.js",
         "raw": 17051,
         "gzip": 5953,
         "brotli": 5222
       },
       {
-        "file": "public/gallery/js/adapters/packaging.js",
-        "raw": 6542,
-        "gzip": 2689,
-        "brotli": 2344
-      },
-      {
         "file": "public/gallery/js/scenes/registry.js",
         "raw": 17373,
         "gzip": 5270,
         "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 6542,
+        "gzip": 2689,
+        "brotli": 2344
       },
       {
         "file": "public/gallery/js/adapters/queue-replay.js",
@@ -67,10 +67,91 @@
         "brotli": 25916
       },
       {
+        "file": "public/gallery/data/beverage/faster-filler.json",
+        "raw": 899663,
+        "gzip": 36706,
+        "brotli": 26238
+      },
+      {
         "file": "public/gallery/data/beverage/second-case-packer.json",
         "raw": 904804,
         "gzip": 37740,
         "brotli": 27140
+      },
+      {
+        "file": "public/gallery/js/core/webgl.js",
+        "raw": 415,
+        "gzip": 295,
+        "brotli": 224
+      }
+    ]
+  },
+  "A beverage: first 3D view": {
+    "total": {
+      "raw": 3846608,
+      "gzip": 520540,
+      "brotli": 440350
+    },
+    "files": [
+      {
+        "file": "public/gallery/index.html",
+        "raw": 4392,
+        "gzip": 1724,
+        "brotli": 1323
+      },
+      {
+        "file": "public/gallery/css/gallery.css",
+        "raw": 882,
+        "gzip": 474,
+        "brotli": 361
+      },
+      {
+        "file": "public/gallery/css/app.css",
+        "raw": 6542,
+        "gzip": 2083,
+        "brotli": 1798
+      },
+      {
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132541,
+        "gzip": 119536,
+        "brotli": 118031
+      },
+      {
+        "file": "public/gallery/js/app.js",
+        "raw": 17051,
+        "gzip": 5953,
+        "brotli": 5222
+      },
+      {
+        "file": "public/gallery/js/scenes/registry.js",
+        "raw": 17373,
+        "gzip": 5270,
+        "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 6542,
+        "gzip": 2689,
+        "brotli": 2344
+      },
+      {
+        "file": "public/gallery/js/adapters/queue-replay.js",
+        "raw": 2855,
+        "gzip": 1050,
+        "brotli": 915
+      },
+      {
+        "file": "public/gallery/js/scenes/cameras.js",
+        "raw": 1498,
+        "gzip": 544,
+        "brotli": 461
+      },
+      {
+        "file": "public/gallery/data/beverage/baseline.json",
+        "raw": 898697,
+        "gzip": 36573,
+        "brotli": 25916
       },
       {
         "file": "public/gallery/data/beverage/faster-filler.json",
@@ -79,10 +160,70 @@
         "brotli": 26238
       },
       {
+        "file": "public/gallery/data/beverage/second-case-packer.json",
+        "raw": 904804,
+        "gzip": 37740,
+        "brotli": 27140
+      },
+      {
         "file": "public/gallery/js/core/webgl.js",
         "raw": 415,
         "gzip": 295,
         "brotli": 224
+      },
+      {
+        "file": "public/vendor/three.bundle.js",
+        "raw": 870440,
+        "gzip": 241889,
+        "brotli": 201011
+      },
+      {
+        "file": "public/gallery/js/core/viewer.js",
+        "raw": 8095,
+        "gzip": 3177,
+        "brotli": 2783
+      },
+      {
+        "file": "public/gallery/js/scenes/beverage.js",
+        "raw": 28096,
+        "gzip": 8764,
+        "brotli": 7696
+      },
+      {
+        "file": "public/gallery/js/core/materials.js",
+        "raw": 10620,
+        "gzip": 3160,
+        "brotli": 2819
+      },
+      {
+        "file": "public/gallery/js/core/parts.js",
+        "raw": 21875,
+        "gzip": 7048,
+        "brotli": 6240
+      },
+      {
+        "file": "public/gallery/js/core/roof-visibility.js",
+        "raw": 376,
+        "gzip": 264,
+        "brotli": 199
+      },
+      {
+        "file": "public/gallery/js/core/cad.js",
+        "raw": 3504,
+        "gzip": 1655,
+        "brotli": 1442
+      },
+      {
+        "file": "public/gallery/js/core/glb.js",
+        "raw": 10153,
+        "gzip": 3777,
+        "brotli": 3404
+      },
+      {
+        "file": "public/gallery/assets/stations.json",
+        "raw": 194,
+        "gzip": 169,
+        "brotli": 130
       }
     ]
   }

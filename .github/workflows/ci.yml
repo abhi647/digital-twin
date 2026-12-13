@@ -34,8 +34,12 @@ jobs:
         with: { node-version: 22 }
       - run: npm install --no-save playwright@1.63.0
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: node scripts/e2e.mjs
-        env: { BROWSER: '${{ matrix.browser }}' }
+      - name: e2e
+        # Headless Firefox exposes no WebGL on Linux runners; run it headed on a virtual display (Mesa llvmpipe).
+        run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a' || '' }} node scripts/e2e.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
+          HEADED: ${{ matrix.browser == 'firefox' && '1' || '' }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:

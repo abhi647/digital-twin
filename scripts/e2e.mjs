@@ -27,11 +27,11 @@ const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`) }
 const CI = !!process.env.CI // CI runners render WebGL in software on slow shared CPUs: 1x pixels, longer waits
 const T_OUT = CI ? 180000 : 30000, DSF = CI ? 1 : 2
-const browser = await engine.launch({
+const browser = await engine.launch(Object.assign({
   chromium: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
   firefox: { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } }, // software WebGL when headless without a GPU
   webkit: {},
-}[BROWSER])
+}[BROWSER], process.env.HEADED ? { headless: false } : {})) // HEADED=1 under xvfb-run: Firefox gets WebGL only when headed on Linux
 const MOBILE = { chromium: devices['Pixel 7'], webkit: devices['iPhone 14'], firefox: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 } }[BROWSER]
 if (CI) MOBILE.deviceScaleFactor = 1
 const MOBILE_NAME = { chromium: 'pixel7', webkit: 'iphone14', firefox: 'narrow390' }[BROWSER]

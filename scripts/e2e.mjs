@@ -25,13 +25,21 @@ await new Promise((r) => setTimeout(r, 900))
 
 const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`) }
-const browser = await engine.launch(BROWSER === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {})
+const CI = !!process.env.CI // CI runners render WebGL in software on slow shared CPUs: 1x pixels, longer waits
+const T_OUT = CI ? 180000 : 30000, DSF = CI ? 1 : 2
+const browser = await engine.launch({
+  chromium: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+  firefox: { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } }, // software WebGL when headless without a GPU
+  webkit: {},
+}[BROWSER])
 const MOBILE = { chromium: devices['Pixel 7'], webkit: devices['iPhone 14'], firefox: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 } }[BROWSER]
+if (CI) MOBILE.deviceScaleFactor = 1
 const MOBILE_NAME = { chromium: 'pixel7', webkit: 'iphone14', firefox: 'narrow390' }[BROWSER]
 const shot = (page, name, opts = {}) => page.screenshot({ path: path.join(shots, `${name}.jpg`), type: 'jpeg', quality: 82, ...opts })
 
-async function open(url, ctxOpts = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }) {
+async function open(url, ctxOpts = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: DSF }) {
   const ctx = await browser.newContext(ctxOpts), page = await ctx.newPage()
+  page.setDefaultTimeout(T_OUT)
   const errors = [], requests = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
@@ -40,7 +48,7 @@ async function open(url, ctxOpts = { viewport: { width: 1440, height: 900 }, dev
   await page.waitForFunction(() => window.__gallery?.ctrl && document.querySelector('#replay dt'), null, { timeout: 60000 })
   return { ctx, page, errors, requests }
 }
-const waitViewer = (page) => page.waitForFunction(() => window.__gallery?.viewer && !document.querySelector('#loading:not([hidden])'), null, { timeout: 180000 })
+const waitViewer = (page) => page.waitForFunction(() => window.__gallery?.viewer && !document.querySelector('#loading:not([hidden])'), null, { timeout: T_OUT * 3 })
 const replayText = (page) => page.$eval('#replay', (e) => e.innerText)
 const kv = async (page, key) => page.$$eval('#replay dt', (dts, k) => { const i = dts.findIndex((d) => d.textContent === k); return i < 0 ? null : dts[i].nextElementSibling.innerText }, key)
 const seek = (page, t) => page.$eval('#seek', (e, v) => { e.value = v; e.dispatchEvent(new Event('input')) }, t)
@@ -50,9 +58,13 @@ const fileFor = (u0) => { const u = u0.endsWith('/') ? u0 + 'index.html' : u0; c
 const sizes = {}
 function measure(label, requests) { const files = [...new Set(requests)].map(fileFor).filter(Boolean); const per = files.map((f) => ({ file: path.relative(root, f), ...gz(f) })); const tot = per.reduce((a, x) => ({ raw: a.raw + x.raw, gzip: a.gzip + x.gzip, brotli: a.brotli + x.brotli }), { raw: 0, gzip: 0, brotli: 0 }); sizes[label] = { total: tot, files: per }; return tot }
 
+let gl = null
 try {
   /* ---------- A: desktop, poster first, lazy viewer ---------- */
   const A = await open('/gallery/?scene=beverage')
+  gl = await A.page.evaluate(() => { const c = document.createElement('canvas'); const g = c.getContext('webgl2') || c.getContext('webgl'); return g ? (g.getParameter(g.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER) || 'webgl') : null })
+  check(`WebGL available in ${BROWSER}`, !!gl, gl || 'no WebGL context: 3D checks cannot run in this browser')
+  if (!gl) throw new Error(`${BROWSER} exposes no WebGL here; only the no-WebGL fallback could be tested`)
   await A.page.waitForFunction(() => document.querySelector('#poster').complete && document.querySelector('#poster').naturalWidth > 0)
   check('poster shown before viewer', !(await A.page.evaluate(() => !!window.THREE)) && !A.requests.some((r) => r.includes('three.bundle')), 'three.js not requested on first view')
   measure('first-view-poster-only (all scenes share this shell)', A.requests)
@@ -208,7 +220,7 @@ try {
 finally {
   await browser.close(); server.kill(); fs.rmSync(dataDir, { recursive: true, force: true })
   fs.writeFileSync(path.join(root, BROWSER === 'chromium' ? 'review/asset-sizes.json' : `review/asset-sizes-${BROWSER}.json`), JSON.stringify(sizes, null, 2) + '\n')
-  fs.writeFileSync(path.join(root, BROWSER === 'chromium' ? 'review/e2e-results.json' : `review/e2e-results-${BROWSER}.json`), JSON.stringify({ browser: `${BROWSER} ${browser.version()} (Playwright, headless${BROWSER === 'chromium' ? ', SwiftShader WebGL' : ''})`, viewports: ['1440x900 @2x', MOBILE_NAME], results }, null, 2) + '\n')
+  fs.writeFileSync(path.join(root, BROWSER === 'chromium' ? 'review/e2e-results.json' : `review/e2e-results-${BROWSER}.json`), JSON.stringify({ browser: `${BROWSER} ${browser.version()} (Playwright, headless${BROWSER === 'chromium' ? ', SwiftShader WebGL' : ''})`, viewports: [`1440x900 @${DSF}x`, MOBILE_NAME], webgl: gl, results }, null, 2) + '\n')
   for (const [k, v] of Object.entries(sizes)) console.log(`${k}: ${(v.total.gzip / 1024).toFixed(0)} KiB gzip, ${(v.total.brotli / 1024).toFixed(0)} KiB brotli, ${(v.total.raw / 1024).toFixed(0)} KiB raw`)
   const failed = results.filter((r) => !r.ok).length; console.log(`\n${results.length - failed}/${results.length} checks passed`); process.exit(failed ? 1 : 0)
 }

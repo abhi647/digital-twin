@@ -1,7 +1,7 @@
 // B. Fulfilment warehouse (scenario replay). Selective pallet racking with ground-level
 // carton-flow pick faces, marked aisles, manual pick carts, a tote packing queue, pack
 // benches and dispatch staging. Model state reaches the scene only through applyFrame().
-import { Kit, Instancer, sharedGeometry, mat4, rackRun, rollerConveyor, controlCabinet, floorLine, floorRect, hatch, hall, roof, column } from '../core/parts.js'
+import { Kit, Instancer, stationGroup, sharedGeometry, mat4, rackRun, rollerConveyor, controlCabinet, floorLine, floorRect, hatch, hall, roof, column } from '../core/parts.js'
 import { insideRoof } from '../core/roof-visibility.js'
 import { STATE_COLORS } from '../core/materials.js'
 import { CAMERAS as ALL } from './cameras.js'
@@ -88,8 +88,7 @@ export function build(viewer) {
   floorRect(k, DOLLY.x0 - 0.5, DOLLY.z0 - 0.5, DOLLY.x0 + DOLLY.cols * DOLLY.dx - 0.3, DOLLY.z0 + DOLLY.rows * DOLLY.dz - 0.2, 'markYellow', 0.06)
   hatch(k, DOLLY.x0 - 0.5, DOLLY.z0 - 0.5 - 0.6, DOLLY.x0 + DOLLY.cols * DOLLY.dx - 0.3, DOLLY.z0 - 0.5)
   // benches 1-3 fixed; bench 4 only in the four-bench scenario
-  const kFixed = new Kit(M), k4 = new Kit(M)
-  BENCH_Z.slice(0, 3).forEach((z) => packBench(kFixed, z, M)); packBench(k4, BENCH_Z[3], M)
+  const benchGroups = BENCH_Z.map((z, i) => stationGroup(M, `pack-bench-${i + 1}`, { x: BENCH_X, z }, (kk) => packBench(kk, z, M)))
   const kNo4 = new Kit(M); floorRect(kNo4, BENCH_X - 0.5, BENCH_Z[3] - 1.05, BENCH_X + 0.5, BENCH_Z[3] + 1.05, 'markWhite', 0.04); hatch(kNo4, BENCH_X - 0.45, BENCH_Z[3] - 1.0, BENCH_X + 0.45, BENCH_Z[3] - 0.1, 'markWhite', 0.35)
   controlCabinet(k, 15.2, -14.3, 0, { w: 1.2, h: 1.8 })
   // dispatch staging lanes and late lane, dock levellers
@@ -98,7 +97,7 @@ export function build(viewer) {
   for (const z of [-6, -1.5, 3]) { k.box('steelZinc', 2.0, 0.08, 2.6, H.x1 - 1.0, 0, z); k.box('markYellow', 0.1, 0.004, 2.6, H.x1 - 2.05, 0.001, z) }
   root.add(k.build('hall-racks-pack')); inst.build(root)
   const roofGroup = kRoof.build('roof'); root.add(roofGroup)
-  const fixed = kFixed.build('benches-1-3'); const bench4 = k4.build('bench-4'); const noBench4 = kNo4.build('bench-4-reserved')
+  const fixed = new T.Group(); fixed.name = 'benches-1-3'; fixed.add(...benchGroups.slice(0, 3)); const bench4 = benchGroups[3]; const noBench4 = kNo4.build('bench-4-reserved')
   root.add(fixed, bench4, noBench4)
 
   /* ---------------------------------------------------- model-bound objects */

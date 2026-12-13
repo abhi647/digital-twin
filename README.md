@@ -33,11 +33,12 @@ curl http://127.0.0.1:3000/api/v1/twins/packaging-line
 curl -i -X POST http://127.0.0.1:3000/api/v1/runs -H 'content-type: application/json' -d '{"scenarioId":"baseline","horizonHours":8,"targetGoodCases":4600,"seeds":[101,102,103]}'
 curl http://127.0.0.1:3000/api/v1/runs/RUN_ID
 curl http://127.0.0.1:3000/api/v1/runs/RUN_ID/results
+curl 'http://127.0.0.1:3000/api/v1/runs/RUN_ID/results?events=none'   # optional: metrics without per-seed traces
 curl -o run.csv 'http://127.0.0.1:3000/api/v1/runs/RUN_ID/results?format=csv'
 curl 'http://127.0.0.1:3000/api/v1/runs/RUN_ID/events?seed=101&cursor=0&limit=200'
 ```
 
-Do not import a completed run twice: use `(runId, seed)` as the consumer idempotency key. A 409 means results are unfinished. Missing metrics are represented as JSON `null` (never an empty string); this model currently emits all documented metrics.
+`events=none` is an optional, additive parameter; without it the results document is unchanged. JSON responses are gzip-compressed when the client sends `Accept-Encoding: gzip`. Do not import a completed run twice: use `(runId, seed)` as the consumer idempotency key. A 409 means results are unfinished. Missing metrics are represented as JSON `null` (never an empty string); this model currently emits all documented metrics.
 
 ## Security boundary
 

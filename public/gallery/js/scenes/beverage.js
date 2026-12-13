@@ -2,7 +2,7 @@
 // -> robot palletizer, with finite accumulation buffers. Metre-based floor plan.
 // Scene objects carry the model's station and buffer IDs; applyFrame() is the only
 // way model output reaches the scene. Nothing here generates or alters metrics.
-import { Kit, Instancer, sharedGeometry, mat4, rollerConveyor, bottleConveyor, accumulationTable, guardRun, fenceRun, controlCabinet, hmiPendant, stackLight, setLamps, robotArm, floorLine, floorRect, hatch, hall, roof, column } from '../core/parts.js'
+import { Kit, Instancer, stationGroup, sharedGeometry, mat4, rollerConveyor, bottleConveyor, accumulationTable, guardRun, fenceRun, controlCabinet, hmiPendant, stackLight, setLamps, robotArm, floorLine, floorRect, hatch, hall, roof, column } from '../core/parts.js'
 import { insideRoof } from '../core/roof-visibility.js'
 import { lampSet, STATE_COLORS } from '../core/materials.js'
 
@@ -177,12 +177,12 @@ export function build(viewer) {
 
   // line: infeed, filler, buffers, labeler, case packer, case conveyor, palletizer, wrapper
   bottleConveyor(k, { x0: -31.9, x1: -26.2, z: 0 })
-  filler(k, M, LAYOUT.stations.filler.x, 0)
+  const stations = [stationGroup(M, 'filler', { x: LAYOUT.stations.filler.x, z: 0 }, (kk) => filler(kk, M, LAYOUT.stations.filler.x, 0))]
   controlCabinet(k, -24.6, -4.0, 0, { w: 2.4, hmi: false }); controlCabinet(k, -21.8, -4.0, 0, { w: 1.2 })
   bottleConveyor(k, { x0: -21.8, x1: -20.2, z: 0 })
   accumulationTable(k, { x0: -20.2, x1: -16.4, z: 0 })
   bottleConveyor(k, { x0: -16.4, x1: -15.1, z: 0 })
-  labeler(k, M, LAYOUT.stations.labeler.x, 0)
+  stations.push(stationGroup(M, 'labeler', { x: LAYOUT.stations.labeler.x, z: 0 }, (kk) => labeler(kk, M, LAYOUT.stations.labeler.x, 0)))
   controlCabinet(k, -13.6, -4.0, 0, { w: 1.2 })
   bottleConveyor(k, { x0: -11.0, x1: -10.0, z: 0 })
   accumulationTable(k, { x0: -10.0, x1: -5.2, z: 0 })
@@ -191,25 +191,25 @@ export function build(viewer) {
   // single and parallel case-packer variants share the same buffer upstream
   const kSingle = new Kit(M), kPar = new Kit(M), instSingle = new Instancer(), instPar = new Instancer()
   bottleConveyor(kSingle, { x0: -5.2, x1: -3.6, z: 0 })
-  casePacker(kSingle, M, -1.2, 0, 1)
+  const packerSingle = stationGroup(M, 'case-packer', { x: -1.2, z: 0 }, (kk) => casePacker(kk, M, -1.2, 0, 1)), packersPar = []
   rollerConveyor(kSingle, instSingle, M, { x0: 1.4, x1: 12.6, z: 0, y: 0.85, width: 0.45 })
-  for (const s of [-1, 1]) { const zz = s * 1.6; kPar.push(-4.6, 0, 0, -Math.atan2(zz, 1.0)); bottleConveyor(kPar, { x0: 0, x1: Math.hypot(1.0, zz), z: 0 }); kPar.pop(); bottleConveyor(kPar, { x0: -3.6, x1: -3.55, z: zz, rails: false }); casePacker(kPar, M, -1.2, zz, s); rollerConveyor(kPar, instPar, M, { x0: 1.4, x1: 3.0, z: zz, y: 0.85, width: 0.45 }) }
+  for (const s of [-1, 1]) { const zz = s * 1.6; kPar.push(-4.6, 0, 0, -Math.atan2(zz, 1.0)); bottleConveyor(kPar, { x0: 0, x1: Math.hypot(1.0, zz), z: 0 }); kPar.pop(); bottleConveyor(kPar, { x0: -3.6, x1: -3.55, z: zz, rails: false }); packersPar.push(stationGroup(M, 'case-packer', { x: -1.2, z: zz, ry: s < 0 ? Math.PI : 0 }, (kk) => casePacker(kk, M, -1.2, zz, s))); rollerConveyor(kPar, instPar, M, { x0: 1.4, x1: 3.0, z: zz, y: 0.85, width: 0.45 }) }
   kPar.box('stainless', 0.6, 0.25, 0.08, -4.9, 0.95, 0) // lane divider wedge
   for (const s of [-1, 1]) { kPar.push(3.0, 0, s * 1.6, s * Math.atan2(1.6, 1.6)); rollerConveyor(kPar, instPar, M, { x0: 0, x1: Math.hypot(1.6, 1.6), z: 0, y: 0.85, width: 0.45 }); kPar.pop() }
   rollerConveyor(kPar, instPar, M, { x0: 4.7, x1: 12.6, z: 0, y: 0.85, width: 0.45 })
   controlCabinet(kPar, -1.2, -3.0, 0, { w: 0.8 })
 
-  palletizerCell(k, inst, M, LAYOUT.stations.palletizer.x, 0)
+  stations.push(stationGroup(M, 'palletizer', { x: LAYOUT.stations.palletizer.x, z: 0 }, (kk, ii) => palletizerCell(kk, ii, M, LAYOUT.stations.palletizer.x, 0)))
   rollerConveyor(k, inst, M, { x0: 20.6, x1: 21.0, z: -2.2, y: 0.18, width: 1.0, pitch: 0.12 })
   stretchWrapper(k, 22.4, -2.2)
   floorRect(k, LAYOUT.staging.x0 - 0.6, LAYOUT.staging.z0 - 0.9, LAYOUT.staging.x0 + LAYOUT.staging.cols * LAYOUT.staging.dx - 0.4, LAYOUT.staging.z0 + LAYOUT.staging.rows * LAYOUT.staging.dz - 0.6, 'markWhite')
   for (let c = 0; c < LAYOUT.staging.cols; c++) for (let r = 0; r < LAYOUT.staging.rows; r++) floorRect(k, LAYOUT.staging.x0 + c * LAYOUT.staging.dx - 0.43, LAYOUT.staging.z0 + r * LAYOUT.staging.dz - 0.63, LAYOUT.staging.x0 + c * LAYOUT.staging.dx + 0.43, LAYOUT.staging.z0 + r * LAYOUT.staging.dz + 0.63, 'markWhite', 0.03)
 
-  root.add(k.build('hall-and-line')); inst.build(root)
+  root.add(k.build('hall-and-line')); inst.build(root); root.add(...stations)
   const roofGroup = kRoof.build('roof'); root.add(roofGroup)
   viewer.beforeRender = (cam) => { roofGroup.visible = insideRoof(cam, H) }
-  const single = new T.Group(); single.name = 'packer-single'; single.add(kSingle.build('packer-single')); instSingle.build(single)
-  const parallel = new T.Group(); parallel.name = 'packer-parallel'; parallel.add(kPar.build('packer-parallel')); instPar.build(parallel)
+  const single = new T.Group(); single.name = 'packer-single'; single.add(kSingle.build('packer-single')); instSingle.build(single); single.add(packerSingle)
+  const parallel = new T.Group(); parallel.name = 'packer-parallel'; parallel.add(kPar.build('packer-parallel')); instPar.build(parallel); parallel.add(...packersPar)
   root.add(single, parallel)
 
   /* ---------------------------------------------------- model-bound objects */

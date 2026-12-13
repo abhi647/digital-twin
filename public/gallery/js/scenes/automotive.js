@@ -1,7 +1,7 @@
 // C. Automotive components end-of-line (scenario replay): guarded assembly cell with a
 // static robot, powered roller transfer on fixture pallets, end-of-line test bays and an
 // outbound queue. Static equipment; model state reaches the scene only through applyFrame().
-import { Kit, Instancer, sharedGeometry, mat4, rollerConveyor, guardRun, fenceRun, controlCabinet, hmiPendant, stackLight, setLamps, robotArm, floorLine, floorRect, hatch, hall, roof, column } from '../core/parts.js'
+import { Kit, Instancer, stationGroup, sharedGeometry, mat4, rollerConveyor, guardRun, fenceRun, controlCabinet, hmiPendant, stackLight, setLamps, robotArm, floorLine, floorRect, hatch, hall, roof, column } from '../core/parts.js'
 import { insideRoof } from '../core/roof-visibility.js'
 import { lampSet, STATE_COLORS } from '../core/materials.js'
 import { CAMERAS as ALL } from './cameras.js'
@@ -72,12 +72,13 @@ export function build(viewer) {
   floorLine(k, -19.6, 5.6, 19.6, 5.6); floorLine(k, -19.6, 9.4, 19.6, 9.4) // tugger route
   for (let x = -16; x < 18; x += 6) { floorLine(k, x, 7.5, x + 1.4, 7.5, 'markWhite', 0.15); floorLine(k, x + 1.4, 7.5, x + 1.0, 7.2, 'markWhite', 0.12); floorLine(k, x + 1.4, 7.5, x + 1.0, 7.8, 'markWhite', 0.12) }
   floorLine(k, -19.6, -5.6, 10, -5.6); hatch(k, -16.5, 3.05, -9.5, 3.5)
-  assemblyCell(k, inst, M)
+  const cellGroup = stationGroup(M, 'assembly-cell', { x: CELL.x, z: CELL.z }, (kk, ii) => assemblyCell(kk, ii, M))
   rollerConveyor(k, inst, M, { x0: TRANSFER.x0, x1: TRANSFER.x1 + 1.4, z: 0, y: 0.8, width: 0.66, pitch: 0.12, frame: 'paintGraphite', legs: 'paintGraphite' })
   // cross transfer (lift-and-turn) to the bays and spur conveyors
   k.box('paintGraphite', 0.9, 0.8, 0.9, 3.4, 0, 0); k.box('blackSteel', 0.8, 0.04, 0.8, 3.4, 0.8, 0)
   const kB1 = new Kit(M), kB2 = new Kit(M), kNoB2 = new Kit(M), iB1 = new Instancer(), iB2 = new Instancer()
-  for (const [kk, ii, b] of [[kB1, iB1, BAYS[0]], [kB2, iB2, BAYS[1]]]) { testBay(kk, M, b); kk.push(3.4, 0, Math.sign(b.z) * 0.55, -Math.sign(b.z) * Math.PI / 2); rollerConveyor(kk, ii, M, { x0: 0, x1: Math.abs(b.z) - 0.6 - 0.55, z: 0, y: 0.8, width: 0.66, pitch: 0.12, frame: 'paintGraphite', legs: 'paintGraphite' }); kk.pop() }
+  const bayStations = BAYS.slice(0, 2).map((b, i) => stationGroup(M, `test-bay-${i + 1}`, { x: b.x, z: b.z }, (kk) => testBay(kk, M, b)))
+  for (const [kk, ii, b] of [[kB1, iB1, BAYS[0]], [kB2, iB2, BAYS[1]]]) { kk.push(3.4, 0, Math.sign(b.z) * 0.55, -Math.sign(b.z) * Math.PI / 2); rollerConveyor(kk, ii, M, { x0: 0, x1: Math.abs(b.z) - 0.6 - 0.55, z: 0, y: 0.8, width: 0.66, pitch: 0.12, frame: 'paintGraphite', legs: 'paintGraphite' }); kk.pop() }
   floorRect(kNoB2, BAYS[1].x - 1.7, BAYS[1].z - 1.6, BAYS[1].x + 2.3, BAYS[1].z + 1.6, 'markWhite', 0.05); hatch(kNoB2, BAYS[1].x - 1.65, BAYS[1].z - 1.55, BAYS[1].x + 2.25, BAYS[1].z - 0.6, 'markWhite', 0.4)
   // outbound conveyor and KLT dollies; repair hold rack
   rollerConveyor(k, inst, M, { x0: 7.2, x1: 12.4, z: 0, y: 0.8, width: 0.66, pitch: 0.12, frame: 'paintGraphite', legs: 'paintGraphite' })
@@ -86,10 +87,10 @@ export function build(viewer) {
   k.push(HOLD.x, 0, HOLD.z); for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('paintGraphite', 0.05, 1.6, 0.05, sx * 1.0, 0, sz * 0.3); for (let l = 0; l < 3; l++) k.box('paintGraphite', 2.0, 0.03, 0.6, 0, 0.3 + l * 0.5, 0); k.pop()
   floorRect(k, HOLD.x - 1.3, HOLD.z - 0.6, HOLD.x + 1.3, HOLD.z + 0.6, 'markRedWhite', 0.08)
   controlCabinet(k, 5.2, -7.2, 0, { w: 1.2 })
-  root.add(k.build('hall-cell-transfer')); inst.build(root)
+  root.add(k.build('hall-cell-transfer')); inst.build(root); root.add(cellGroup)
   const roofGroup = kRoof.build('roof'); root.add(roofGroup)
-  const bay1 = new T.Group(); bay1.add(kB1.build('bay-1')); iB1.build(bay1)
-  const bay2 = new T.Group(); bay2.add(kB2.build('bay-2')); iB2.build(bay2)
+  const bay1 = new T.Group(); bay1.add(kB1.build('bay-1')); iB1.build(bay1); bay1.add(bayStations[0])
+  const bay2 = new T.Group(); bay2.add(kB2.build('bay-2')); iB2.build(bay2); bay2.add(bayStations[1])
   const noBay2 = kNoB2.build('bay-2-reserved')
   root.add(bay1, bay2, noBay2)
 

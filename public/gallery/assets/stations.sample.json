@@ -1,0 +1,6 @@
+{
+  "about": "Example used by scripts/e2e.mjs (?stations=assets/stations.sample.json). The GLB is generated locally by scripts/make-sample-glb.mjs; it stands in for a customer export.",
+  "models": [
+    { "scene": "beverage", "stationId": "case-packer", "glb": "models/sample-case-packer.glb", "offset": [0, 0, 0], "rotationYDeg": 0, "scale": 1, "units": "m" }
+  ]
+}

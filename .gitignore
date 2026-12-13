@@ -4,3 +4,6 @@ node_modules/
 .vercel
 data/e2e-*/
 data/stills-tmp/
+review/screenshots-*/
+review/*-firefox.json
+review/*-webkit.json

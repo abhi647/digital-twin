@@ -25,6 +25,7 @@ async function selectScene(id, { keepTime = false } = {}) {
   document.querySelectorAll('[data-scene]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.scene === id)))
   const u = new URL(location.href); u.searchParams.set('scene', id); history.replaceState(null, '', u)
   disposeViewer()
+  $('#poster-note').textContent = 'Still rendered from the shipped scene. The viewer loads on demand.'
   $('#poster').src = S.def.poster; $('#poster').alt = `Still rendered from the shipped ${S.def.title} scene`; $('#poster').hidden = false
   $('#kind').textContent = S.def.kind; $('#title').textContent = S.def.title; $('#subtitle').textContent = S.def.subtitle; $('#caption').textContent = S.def.caption
   $('#clock-note').textContent = S.def.playback
@@ -60,12 +61,18 @@ async function load3D() {
   if (S.viewer) return
   const seq = S.loadSeq
   $('#load3d').disabled = true; $('#loading').hidden = false
+  let viewer = null
   try {
     await loadThree()
     const [{ createViewer, defaultQuality }, mod] = await Promise.all([import('./core/viewer.js'), S.def.module()])
     if (seq !== S.loadSeq) return
-    const viewer = createViewer($('#stage'), { quality: S.lowspec ? 'low' : defaultQuality() })
+    viewer = createViewer($('#stage'), { quality: S.lowspec ? 'low' : defaultQuality(), onContextLost })
     const scene = mod.build(viewer)
+    const cad = await import('./core/cad.js'), warnings = []
+    const manifest = await cad.loadStationManifest(cad.manifestUrl(new URL('./', location.href).href, params.get('stations'))).catch((e) => { warnings.push(e.message); return { models: [] } })
+    S.cad = await cad.applyStationModels(scene.root, S.sceneId, manifest, { baseUrl: new URL('assets/', location.href).href, onWarning: (w) => { console.warn(w); warnings.push(w) } })
+    if (seq !== S.loadSeq) { viewer.dispose(); return }
+    S.cadWarnings = warnings
     S.viewer = viewer; S.scene = scene; S.want3d = true
     S.ctrl = S.def.controller(scene, S.data)
     S.ctrl.setScenario(currentScenario())
@@ -73,12 +80,21 @@ async function load3D() {
     viewer.setPreset(S.def.cameras[S.cam] || S.def.cameras.overview)
     $('#poster').hidden = true; $('#poster-cta').hidden = true
     document.querySelectorAll('.cams button,.ovs input').forEach((e) => { e.disabled = false })
-    update()
-  } catch (e) { console.error(e); $('#poster-note').textContent = `3D viewer failed to load: ${e.message}. Results below are unaffected.` }
+    renderStatic(); update()
+  } catch (e) {
+    console.error(e); viewer?.dispose(); S.viewer = null; S.scene = null; S.ctrl = S.def.controller(null, S.data); S.ctrl.setScenario(currentScenario())
+    $('#poster').hidden = false; $('#poster-cta').hidden = false
+    $('#poster-note').textContent = `3D viewer failed to load (${e.message}). The still and all results are unaffected; try again or use Low-spec.`
+  }
   finally { $('#loading').hidden = true; $('#load3d').disabled = false }
 }
 
-function disposeViewer() { if (S.viewer) { S.viewer.dispose(); S.viewer = null; S.scene = null } $('#poster-cta').hidden = false }
+function onContextLost() {
+  disposeViewer(); S.ctrl = S.def.controller(null, S.data); S.ctrl.setScenario(currentScenario()); update()
+  $('#poster').hidden = false; $('#poster-note').textContent = 'The graphics context was lost (GPU reset or memory pressure). Results are unaffected; load the 3D viewer again, or switch on Low-spec.'
+}
+
+function disposeViewer() { S.cad = null; S.cadWarnings = null; if (S.viewer) { S.viewer.dispose(); S.viewer = null; S.scene = null } $('#poster-cta').hidden = false }
 
 function currentScenario() { return document.querySelector('input[name=scenario]:checked')?.value || S.def.defaultScenario }
 
@@ -111,6 +127,9 @@ function renderStatic() {
   $('#replay-label').textContent = p.replayLabel(c)
   const badges = [`<span>${S.def.kind}</span>`, '<span>Synthetic data</span>', `<span>${S.def.playback}</span>`]
   if (S.sceneId === 'beverage') { const ov = Object.keys(S.data.results.baseline.effectiveInputs?.overrides ?? {}); if (ov.length) badges.push(`<span class="warn">Overrides: ${ov.join(', ')}</span>`); if (S.data.source !== 'saved') badges.push(`<span>${S.data.source === 'api' ? 'Results API runs' : 'Run in this browser'}</span>`) }
+  const esc = (x) => String(x).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`)
+  if (S.viewer && S.cad?.length) badges.push(`<span class="cad" title="${esc(S.cad.map((c) => `${c.stationId}: ${c.glb}`).join('; '))}">Customer CAD: ${esc(S.cad.map((c) => c.stationId).join(', '))}</span>`)
+  if (S.viewer && S.cadWarnings?.length) badges.push(`<span class="warn" title="${esc(S.cadWarnings.join(' '))}">CAD not applied: ${S.cadWarnings.length}</span>`)
   $('#badge').innerHTML = badges.join('')
 }
 
@@ -197,7 +216,7 @@ async function rerun(where) {
   const status = (m) => { $('#r-status').textContent = m }
   try {
     const shared = sharedInputs(); status('Running…')
-    if (where === 'api') { const { replaySeed, ...input } = shared; S.data = await runViaApi(input, status); for (const r of Object.values(S.data.results)) { r.effectiveInputs = { ...input, overrides: input.overrides }; r.replay = { seed: replaySeed } } }
+    if (where === 'api') { const { replaySeed, ...input } = shared; S.data = await runViaApi(input, status, replaySeed); for (const r of Object.values(S.data.results)) r.effectiveInputs = { ...input, overrides: input.overrides } }
     else S.data = await runInBrowser(shared, status)
     applyData(); status(`Done: ${Object.values(S.data.results).map((r) => `${r.scenarioId} median ${r.summary.medianGoodCases}`).join(' · ')}`)
   } catch (e) { status(`Error: ${e.message}`) }
@@ -205,8 +224,7 @@ async function rerun(where) {
 
 async function openRunById(id, initial = false) {
   try {
-    const r = await loadApiRun(id)
-    r.replay = { seed: r.perSeed[0].seed }
+    const r = await loadApiRun(id, { replaySeed: 101 })
     S.data = { ...S.data, source: 'api', results: { ...S.data.results, [r.scenarioId]: r } }
     if (!initial) { applyData(); document.querySelector(`input[name=scenario][value="${r.scenarioId}"]`).checked = true; S.ctrl.setScenario(r.scenarioId); renderStatic(); update() }
     S.openedRun = id

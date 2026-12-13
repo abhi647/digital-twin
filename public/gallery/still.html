@@ -5,9 +5,4 @@
 <style>html,body{margin:0;height:100%;background:#d4d8db}#stage{position:fixed;inset:0}</style></head>
 <body><div id="stage" class="stage-3d"></div>
 <script src="../vendor/three.bundle.js"></script>
-<script type="module">
-// Renders one shipped scene at a model time for posters and review stills:
-//   still.html?scene=beverage&scenario=baseline&cam=overview&t=750&overlays=state,flow
-import { renderStill } from './js/still.js'
-renderStill(document.getElementById('stage'), new URLSearchParams(location.search)).then((info) => { window.__still = info; window.__ready = true }).catch((e) => { window.__error = e.message; console.error(e) })
-</script></body></html>
+<script type="module" src="js/still-main.js"></script></body></html>

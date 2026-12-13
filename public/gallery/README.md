@@ -20,9 +20,11 @@ npm test                       # model, regression and fixture tests (node --tes
 node scripts/build-fixtures.mjs --check   # saved runs equal a fresh engine run
 node scripts/e2e.mjs           # Chromium end-to-end check; writes review/screenshots, review/asset-sizes.json
 node scripts/render-stills.mjs # posters (public/gallery/stills) and 2560x1440 review stills (review/stills)
+BROWSER=firefox node scripts/e2e.mjs   # same suite in firefox or webkit (needs those Playwright browsers)
+node scripts/make-sample-glb.mjs       # regenerate the sample customer-CAD stand-in
 ```
 
-Useful URL parameters: `?scene=beverage|warehouse|automotive`, `&autoload=1` (open the 3D viewer at once), `&t=750` (simulated seconds), `&run=RUN_ID` (open a saved results-API run in A), `&quality=low|medium|high`, `&nowebgl=1` (force the fallback), `&embed=1` (hide header and footer).
+Useful URL parameters: `?scene=beverage|warehouse|automotive`, `&stations=assets/stations.sample.json` (station CAD manifest), `&autoload=1` (open the 3D viewer at once), `&t=750` (simulated seconds), `&run=RUN_ID` (open a saved results-API run in A), `&quality=low|medium|high`, `&nowebgl=1` (force the fallback), `&embed=1` (hide header and footer).
 
 The gallery is static files plus ES modules. Without the Node server it still works from any static host (for example the existing Vercel project) using the saved runs; only *Run via results API* and `?run=` need `src/server.js`.
 
@@ -49,7 +51,14 @@ Use `scene=warehouse` or `scene=automotive` for the replays. The iframe shows th
 
 ## Substituting a customer layout and operating data
 
-1. **Layout / CAD.** Each scene module (`js/scenes/*.js`) has a `LAYOUT` (metres) and builds geometry from `js/core/parts.js`. To use customer CAD, export each machine to glTF/GLB (Y up, metres, origin at the floor footprint centre; decimate to below ~150k triangles per scene and keep textures within the budget in `assets/manifest.json`). Load them with three.js `GLTFLoader` in place of the parametric builder and keep the same station/buffer IDs on the nodes (`userData.stationId`, `userData.bufferId`). Keep model-bound content (bottles, cartons, totes, units) as instanced meshes so the counts still come from the model.
+1. **Equipment CAD (built in).** Every machine is a group named `station:<id>` with a floor anchor. Station IDs: beverage `filler`, `labeler`, `case-packer` (one or two placements), `palletizer`; warehouse `pack-bench-1` … `pack-bench-4`; automotive `assembly-cell`, `test-bay-1`, `test-bay-2`. To swap in customer CAD:
+   - Export each machine as **uncompressed glTF 2.0 / GLB**: Y up, origin at the footprint centre on the floor, ideally in metres. Set `"units": "mm"` (or `cm`, `in`, `ft`) if the export is not in metres. Decimate to about 150k triangles per scene and keep textures within the budget in `assets/manifest.json`. Draco or meshopt compression, KTX2 textures, skins and morph targets are refused with a clear message.
+   - Put the files in `assets/models/` and list them in `assets/stations.json`, for example `{ "scene": "beverage", "stationId": "case-packer", "glb": "models/packer.glb", "offset": [0, 0, 0], "rotationYDeg": 0, "units": "mm" }`. Every placement of that station is replaced, including both packers in the parallel scenario.
+   - Try a manifest without editing the default with `?stations=assets/your-manifest.json`. `assets/stations.sample.json` uses a generated stand-in (`scripts/make-sample-glb.mjs`).
+   - Only geometry changes. Bottles, cartons, totes, units, stack lights, overlays and every number still come from the model; `scripts/e2e.mjs` checks that the panel is identical with and without a swap.
+   - A model that fails to load, names an unknown station or measures outside 5 cm–60 m after scaling is skipped. The parametric station stays, and the page shows a "CAD not applied" badge.
+   - Re-render the posters afterwards (`npm run stills`); stills use the same manifest.
+   The hall, aisles and conveyors are still parametric (`LAYOUT` in each scene module, in metres). Moving them to a customer floor plan means editing those constants or adding a new scene module.
 2. **Line specification.** For A, replace `STATIONS` and the defaults in `public/engine/packaging-model.js` with measured cycle-time distributions, failure and repair histories, yields, buffer capacities and shift calendars. Check the result with the Factory Skill's headless check before any rendering change.
 3. **Operating data.** For B and C, replace `WAREHOUSE.assumptions` / `AUTOMOTIVE.assumptions` in `public/engine/queue-model.js`, or swap `warehouseOrders` / `automotiveUnits` for real order or unit arrival logs.
 4. Regenerate the saved runs with `node scripts/build-fixtures.mjs`, then re-render posters with `node scripts/render-stills.mjs`.
@@ -70,12 +79,26 @@ Use `scene=warehouse` or `scene=automotive` for the replays. The iframe shows th
 
   three.js itself is 236 KiB gzip. No 3D asset files are downloaded: geometry and textures are generated in the browser. Per-file detail is in `review/asset-sizes.json`, written by `scripts/e2e.mjs`.
 
+## Production checklist
+
+Done in this repository:
+- Static gallery with no server dependency. It sends a strict Content-Security-Policy (`vercel.json` and `src/server.js`: scripts, workers and data from the same origin only) and `nosniff`.
+- Graceful degradation: no-WebGL poster, 3D load failure and GPU context loss all fall back to the poster. Results are unaffected.
+- API runs opened in the gallery download one replay seed's events, paged through `/events`, plus `results?events=none`. JSON responses are gzip-compressed. A 10-seed run went from 8.6 MB to about 37 KB.
+- CI (`.github/workflows/ci.yml`): unit and regression tests, fixture freshness, sample-GLB reproducibility, API smoke test, and the end-to-end suite in Chromium, Firefox and WebKit.
+
+Needs a decision or resources outside this repository:
+- **Real devices.** CI renders with software WebGL. Check frame rate and memory on the target phones and laptops before launch.
+- **Hosting the results API publicly.** Not needed for the gallery. If it is exposed, put it behind authentication, rate limits and TLS (see the main README's security boundary). The marketing embed should use the saved runs.
+- **`frame-ancestors`.** Add the marketing domain to the gallery CSP once it is known, so only that site can frame it.
+- **Customer twins.** Measured cycle times, failures and yields; a calibrated and validated model; CAD exports; and the customer's agreement before any result is presented as theirs.
+
 ## Licences
 
 See `../../THIRD_PARTY_NOTICES.md` and `assets/manifest.json`. three.js r185 and the Airsup DES are MIT (notices in `vendor/`). All gallery meshes and textures are generated locally. NVIDIA Omniverse and RTX are not used or required; the NVIDIA industrial-facility page was a visual reference only.
 
 ## Limits
 
-- Tested in headless Chromium with SwiftShader (software WebGL), not on physical GPUs or Safari/Firefox.
+- Tested locally in headless Chromium with SwiftShader (software WebGL). CI adds Firefox and WebKit, also with software rendering. Not yet measured on physical GPUs or real phones.
 - A's 3D playback is sampled at 30 s. Exact per-case movement is not shown because the engine adapter does not emit it.
 - The queue models in B and C are deliberately small: no route optimisation, robot physics, PLC logic, sensor feeds or SAP integration.

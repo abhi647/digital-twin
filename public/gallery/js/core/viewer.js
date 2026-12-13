@@ -20,9 +20,11 @@ export function defaultQuality() {
 
 export { webglAvailable } from './webgl.js'
 
-export function createViewer(container, { quality = defaultQuality(), preserveDrawingBuffer = false } = {}) {
+export function createViewer(container, { quality = defaultQuality(), preserveDrawingBuffer = false, onContextLost = null } = {}) {
   const Q = QUALITY[quality]
   const renderer = new T.WebGLRenderer({ antialias: Q.antialias, preserveDrawingBuffer, powerPreference: 'high-performance' })
+  // A lost GPU context (driver reset, tab backgrounded on mobile, memory pressure) hands control back to the page.
+  renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!disposed) onContextLost?.() }) // dispose() also loses the context: ignore that one
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr))
   renderer.outputColorSpace = T.SRGBColorSpace
   renderer.toneMapping = T.NeutralToneMapping

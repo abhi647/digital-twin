@@ -21,10 +21,22 @@ export async function loadSaved() {
 }
 
 // Open a run saved by the existing results API, by run ID (contract unchanged).
-export async function loadApiRun(runId, base = '') {
-  const st = await fetch(`${base}/api/v1/runs/${encodeURIComponent(runId)}`).then((r) => r.json())
+// Only the replay seed's trace is downloaded (paged through /events); other seeds come back
+// as metrics only, which is all the batch table needs.
+export async function loadApiRun(runId, { base = '', replaySeed } = {}) {
+  const id = encodeURIComponent(runId)
+  const st = await fetch(`${base}/api/v1/runs/${id}`).then((r) => r.json())
   if (st.status !== 'completed') throw new Error(st.detail || `run ${runId} is ${st.status}`)
-  const result = await fetch(`${base}/api/v1/runs/${encodeURIComponent(runId)}/results`).then((r) => r.json())
+  const rr = await fetch(`${base}/api/v1/runs/${id}/results?events=none`); if (!rr.ok) throw new Error(`results HTTP ${rr.status}`)
+  const result = await rr.json()
+  const seed = result.perSeed.some((p) => p.seed === replaySeed) ? replaySeed : result.perSeed[0].seed
+  const events = []
+  for (let cursor = 0; cursor !== null;) {
+    const r = await fetch(`${base}/api/v1/runs/${id}/events?seed=${seed}&cursor=${cursor}&limit=500`); if (!r.ok) throw new Error(`events HTTP ${r.status}`)
+    const page = await r.json(); events.push(...page.items); cursor = page.nextCursor
+  }
+  result.perSeed.find((p) => p.seed === seed).events = events
+  result.replay = { ...(result.replay || {}), seed, playback: 'sampled-snapshots', eventsIncludedForSeeds: [seed] }
   return result
 }
 
@@ -33,7 +45,7 @@ export async function apiAvailable() {
 }
 
 // Run a full three-scenario comparison through the API, then open each run by ID.
-export async function runViaApi(shared, onStatus = () => {}) {
+export async function runViaApi(shared, onStatus = () => {}, replaySeed = shared.seeds?.[0]) {
   const ids = {}
   for (const s of SCENARIOS) {
     const r = await fetch('/api/v1/runs', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...shared, scenarioId: s.id }) })
@@ -42,7 +54,7 @@ export async function runViaApi(shared, onStatus = () => {}) {
   const out = {}
   for (const s of SCENARIOS) {
     for (let i = 0; ; i++) { const st = await fetch(`/api/v1/runs/${ids[s.id]}`).then((r) => r.json()); onStatus(`${s.label}: ${st.status}`); if (st.status === 'completed') break; if (st.status === 'failed') throw new Error(st.error); await new Promise((r) => setTimeout(r, 150)) }
-    out[s.id] = await loadApiRun(ids[s.id])
+    out[s.id] = await loadApiRun(ids[s.id], { replaySeed })
   }
   return { source: 'api', results: out, runIds: ids }
 }

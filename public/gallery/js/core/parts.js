@@ -58,6 +58,21 @@ function scaleBoxUV(g, w, h, d) {
   }
 }
 
+/* --------------------------------------------------------- station groups */
+
+// One machine = one group named `station:<engine id>` with its floor anchor (footprint centre,
+// metres). Customer CAD (glTF/GLB) replaces a station by this name without touching the
+// model-bound objects; see js/core/cad.js and assets/stations.json.
+export function stationGroup(M, id, anchor, fn) {
+  const k = new Kit(M), inst = new Instancer()
+  fn(k, inst)
+  const g = new T.Group(); g.name = `station:${id}`
+  g.userData = { stationId: id, anchor: { x: anchor.x, z: anchor.z, ry: anchor.ry || 0 }, parametric: true }
+  if (k.parts.size) g.add(k.build(`station:${id}`))
+  inst.build(g)
+  return g
+}
+
 /* ------------------------------------------------------------ instancing */
 
 export class Instancer {

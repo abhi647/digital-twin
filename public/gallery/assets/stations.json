@@ -1,0 +1,4 @@
+{
+  "about": "Customer CAD per station. Empty by default: every station is the locally built parametric model. See public/gallery/README.md, 'Substituting a customer layout'.",
+  "models": []
+}

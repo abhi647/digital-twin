@@ -1,0 +1,46 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - run: node scripts/build-fixtures.mjs --check
+      - name: Sample GLB is reproducible
+        run: node scripts/make-sample-glb.mjs /tmp/sample.glb && cmp /tmp/sample.glb public/gallery/assets/models/sample-case-packer.glb
+      - name: API smoke test
+        run: |
+          PORT=3000 TWIN_DATA_DIR=$RUNNER_TEMP/data node src/server.js & sleep 1
+          npm run smoke
+  e2e:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node scripts/e2e.mjs
+        env: { BROWSER: '${{ matrix.browser }}' }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-${{ matrix.browser }}
+          path: |
+            review/e2e-results*.json
+            review/asset-sizes*.json
+            review/screenshots*/

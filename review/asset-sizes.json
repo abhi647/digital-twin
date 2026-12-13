@@ -1,9 +1,9 @@
 {
   "first-view-poster-only (all scenes share this shell)": {
     "total": {
-      "raw": 2890636,
-      "gzip": 249602,
-      "brotli": 213750
+      "raw": 2893255,
+      "gzip": 250637,
+      "brotli": 214626
     },
     "files": [
       {
@@ -25,28 +25,28 @@
         "brotli": 1798
       },
       {
-        "file": "public/gallery/stills/beverage-overview.jpg",
-        "raw": 132501,
-        "gzip": 119281,
-        "brotli": 117867
-      },
-      {
         "file": "public/gallery/js/app.js",
-        "raw": 15351,
-        "gzip": 5476,
-        "brotli": 4782
+        "raw": 17051,
+        "gzip": 5953,
+        "brotli": 5222
       },
       {
-        "file": "public/gallery/js/adapters/packaging.js",
-        "raw": 5663,
-        "gzip": 2386,
-        "brotli": 2072
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132541,
+        "gzip": 119536,
+        "brotli": 118031
       },
       {
         "file": "public/gallery/js/scenes/registry.js",
         "raw": 17373,
         "gzip": 5270,
         "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 6542,
+        "gzip": 2689,
+        "brotli": 2344
       },
       {
         "file": "public/gallery/js/adapters/queue-replay.js",
@@ -61,10 +61,10 @@
         "brotli": 461
       },
       {
-        "file": "public/gallery/data/beverage/second-case-packer.json",
-        "raw": 904804,
-        "gzip": 37740,
-        "brotli": 27140
+        "file": "public/gallery/data/beverage/baseline.json",
+        "raw": 898697,
+        "gzip": 36573,
+        "brotli": 25916
       },
       {
         "file": "public/gallery/data/beverage/faster-filler.json",
@@ -73,10 +73,10 @@
         "brotli": 26238
       },
       {
-        "file": "public/gallery/data/beverage/baseline.json",
-        "raw": 898697,
-        "gzip": 36573,
-        "brotli": 25916
+        "file": "public/gallery/data/beverage/second-case-packer.json",
+        "raw": 904804,
+        "gzip": 37740,
+        "brotli": 27140
       },
       {
         "file": "public/gallery/js/core/webgl.js",
@@ -88,9 +88,9 @@
   },
   "A beverage: first 3D view": {
     "total": {
-      "raw": 3828565,
-      "gzip": 513353,
-      "brotli": 434007
+      "raw": 3846608,
+      "gzip": 520540,
+      "brotli": 440350
     },
     "files": [
       {
@@ -112,28 +112,28 @@
         "brotli": 1798
       },
       {
-        "file": "public/gallery/stills/beverage-overview.jpg",
-        "raw": 132501,
-        "gzip": 119281,
-        "brotli": 117867
-      },
-      {
         "file": "public/gallery/js/app.js",
-        "raw": 15351,
-        "gzip": 5476,
-        "brotli": 4782
+        "raw": 17051,
+        "gzip": 5953,
+        "brotli": 5222
       },
       {
-        "file": "public/gallery/js/adapters/packaging.js",
-        "raw": 5663,
-        "gzip": 2386,
-        "brotli": 2072
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132541,
+        "gzip": 119536,
+        "brotli": 118031
       },
       {
         "file": "public/gallery/js/scenes/registry.js",
         "raw": 17373,
         "gzip": 5270,
         "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 6542,
+        "gzip": 2689,
+        "brotli": 2344
       },
       {
         "file": "public/gallery/js/adapters/queue-replay.js",
@@ -148,10 +148,10 @@
         "brotli": 461
       },
       {
-        "file": "public/gallery/data/beverage/second-case-packer.json",
-        "raw": 904804,
-        "gzip": 37740,
-        "brotli": 27140
+        "file": "public/gallery/data/beverage/baseline.json",
+        "raw": 898697,
+        "gzip": 36573,
+        "brotli": 25916
       },
       {
         "file": "public/gallery/data/beverage/faster-filler.json",
@@ -160,10 +160,10 @@
         "brotli": 26238
       },
       {
-        "file": "public/gallery/data/beverage/baseline.json",
-        "raw": 898697,
-        "gzip": 36573,
-        "brotli": 25916
+        "file": "public/gallery/data/beverage/second-case-packer.json",
+        "raw": 904804,
+        "gzip": 37740,
+        "brotli": 27140
       },
       {
         "file": "public/gallery/js/core/webgl.js",
@@ -179,15 +179,15 @@
       },
       {
         "file": "public/gallery/js/core/viewer.js",
-        "raw": 7780,
-        "gzip": 3044,
-        "brotli": 2675
+        "raw": 8095,
+        "gzip": 3177,
+        "brotli": 2783
       },
       {
         "file": "public/gallery/js/scenes/beverage.js",
-        "raw": 27526,
-        "gzip": 8630,
-        "brotli": 7578
+        "raw": 28096,
+        "gzip": 8764,
+        "brotli": 7696
       },
       {
         "file": "public/gallery/js/core/materials.js",
@@ -197,23 +197,41 @@
       },
       {
         "file": "public/gallery/js/core/parts.js",
-        "raw": 21187,
-        "gzip": 6764,
-        "brotli": 5975
+        "raw": 21875,
+        "gzip": 7048,
+        "brotli": 6240
       },
       {
         "file": "public/gallery/js/core/roof-visibility.js",
         "raw": 376,
         "gzip": 264,
         "brotli": 199
+      },
+      {
+        "file": "public/gallery/js/core/cad.js",
+        "raw": 3504,
+        "gzip": 1655,
+        "brotli": 1442
+      },
+      {
+        "file": "public/gallery/js/core/glb.js",
+        "raw": 10153,
+        "gzip": 3777,
+        "brotli": 3404
+      },
+      {
+        "file": "public/gallery/assets/stations.json",
+        "raw": 194,
+        "gzip": 169,
+        "brotli": 130
       }
     ]
   },
   "A beverage: after interactions": {
     "total": {
-      "raw": 3873677,
-      "gzip": 529497,
-      "brotli": 448205
+      "raw": 3891720,
+      "gzip": 536684,
+      "brotli": 454548
     },
     "files": [
       {
@@ -235,28 +253,28 @@
         "brotli": 1798
       },
       {
-        "file": "public/gallery/stills/beverage-overview.jpg",
-        "raw": 132501,
-        "gzip": 119281,
-        "brotli": 117867
-      },
-      {
         "file": "public/gallery/js/app.js",
-        "raw": 15351,
-        "gzip": 5476,
-        "brotli": 4782
+        "raw": 17051,
+        "gzip": 5953,
+        "brotli": 5222
       },
       {
-        "file": "public/gallery/js/adapters/packaging.js",
-        "raw": 5663,
-        "gzip": 2386,
-        "brotli": 2072
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132541,
+        "gzip": 119536,
+        "brotli": 118031
       },
       {
         "file": "public/gallery/js/scenes/registry.js",
         "raw": 17373,
         "gzip": 5270,
         "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 6542,
+        "gzip": 2689,
+        "brotli": 2344
       },
       {
         "file": "public/gallery/js/adapters/queue-replay.js",
@@ -271,10 +289,10 @@
         "brotli": 461
       },
       {
-        "file": "public/gallery/data/beverage/second-case-packer.json",
-        "raw": 904804,
-        "gzip": 37740,
-        "brotli": 27140
+        "file": "public/gallery/data/beverage/baseline.json",
+        "raw": 898697,
+        "gzip": 36573,
+        "brotli": 25916
       },
       {
         "file": "public/gallery/data/beverage/faster-filler.json",
@@ -283,10 +301,10 @@
         "brotli": 26238
       },
       {
-        "file": "public/gallery/data/beverage/baseline.json",
-        "raw": 898697,
-        "gzip": 36573,
-        "brotli": 25916
+        "file": "public/gallery/data/beverage/second-case-packer.json",
+        "raw": 904804,
+        "gzip": 37740,
+        "brotli": 27140
       },
       {
         "file": "public/gallery/js/core/webgl.js",
@@ -302,15 +320,15 @@
       },
       {
         "file": "public/gallery/js/core/viewer.js",
-        "raw": 7780,
-        "gzip": 3044,
-        "brotli": 2675
+        "raw": 8095,
+        "gzip": 3177,
+        "brotli": 2783
       },
       {
         "file": "public/gallery/js/scenes/beverage.js",
-        "raw": 27526,
-        "gzip": 8630,
-        "brotli": 7578
+        "raw": 28096,
+        "gzip": 8764,
+        "brotli": 7696
       },
       {
         "file": "public/gallery/js/core/materials.js",
@@ -320,15 +338,33 @@
       },
       {
         "file": "public/gallery/js/core/parts.js",
-        "raw": 21187,
-        "gzip": 6764,
-        "brotli": 5975
+        "raw": 21875,
+        "gzip": 7048,
+        "brotli": 6240
       },
       {
         "file": "public/gallery/js/core/roof-visibility.js",
         "raw": 376,
         "gzip": 264,
         "brotli": 199
+      },
+      {
+        "file": "public/gallery/js/core/cad.js",
+        "raw": 3504,
+        "gzip": 1655,
+        "brotli": 1442
+      },
+      {
+        "file": "public/gallery/js/core/glb.js",
+        "raw": 10153,
+        "gzip": 3777,
+        "brotli": 3404
+      },
+      {
+        "file": "public/gallery/assets/stations.json",
+        "raw": 194,
+        "gzip": 169,
+        "brotli": 130
       },
       {
         "file": "public/gallery/js/worker.js",
@@ -364,16 +400,16 @@
   },
   "B warehouse: first 3D view after switching": {
     "total": {
-      "raw": 435422,
-      "gzip": 227253,
-      "brotli": 213765
+      "raw": 435628,
+      "gzip": 227382,
+      "brotli": 213896
     },
     "files": [
       {
         "file": "public/gallery/stills/warehouse-overview.jpg",
-        "raw": 195190,
-        "gzip": 193068,
-        "brotli": 192114
+        "raw": 195145,
+        "gzip": 193006,
+        "brotli": 192094
       },
       {
         "file": "public/gallery/data/warehouse.json",
@@ -383,24 +419,30 @@
       },
       {
         "file": "public/gallery/js/scenes/warehouse.js",
-        "raw": 17861,
-        "gzip": 6056,
-        "brotli": 5387
+        "raw": 17918,
+        "gzip": 6078,
+        "brotli": 5408
+      },
+      {
+        "file": "public/gallery/assets/stations.json",
+        "raw": 194,
+        "gzip": 169,
+        "brotli": 130
       }
     ]
   },
   "C automotive: first 3D view after switching": {
     "total": {
-      "raw": 318601,
-      "gzip": 149838,
-      "brotli": 142905
+      "raw": 318996,
+      "gzip": 150099,
+      "brotli": 143086
     },
     "files": [
       {
         "file": "public/gallery/stills/automotive-overview.jpg",
-        "raw": 127872,
-        "gzip": 125571,
-        "brotli": 124716
+        "raw": 127778,
+        "gzip": 125565,
+        "brotli": 124667
       },
       {
         "file": "public/gallery/data/automotive.json",
@@ -410,17 +452,23 @@
       },
       {
         "file": "public/gallery/js/scenes/automotive.js",
-        "raw": 15987,
-        "gzip": 5419,
-        "brotli": 4806
+        "raw": 16282,
+        "gzip": 5517,
+        "brotli": 4906
+      },
+      {
+        "file": "public/gallery/assets/stations.json",
+        "raw": 194,
+        "gzip": 169,
+        "brotli": 130
       }
     ]
   },
   "B warehouse: first 3D view (fresh load)": {
     "total": {
-      "raw": 1533297,
-      "gzip": 620957,
-      "brotli": 560900
+      "raw": 1550782,
+      "gzip": 627970,
+      "brotli": 567126
     },
     "files": [
       {
@@ -436,22 +484,22 @@
         "brotli": 361
       },
       {
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132541,
+        "gzip": 119536,
+        "brotli": 118031
+      },
+      {
         "file": "public/gallery/css/app.css",
         "raw": 6542,
         "gzip": 2083,
         "brotli": 1798
       },
       {
-        "file": "public/gallery/stills/beverage-overview.jpg",
-        "raw": 132501,
-        "gzip": 119281,
-        "brotli": 117867
-      },
-      {
         "file": "public/gallery/js/app.js",
-        "raw": 15351,
-        "gzip": 5476,
-        "brotli": 4782
+        "raw": 17051,
+        "gzip": 5953,
+        "brotli": 5222
       },
       {
         "file": "public/gallery/js/scenes/registry.js",
@@ -461,9 +509,9 @@
       },
       {
         "file": "public/gallery/js/adapters/packaging.js",
-        "raw": 5663,
-        "gzip": 2386,
-        "brotli": 2072
+        "raw": 6542,
+        "gzip": 2689,
+        "brotli": 2344
       },
       {
         "file": "public/gallery/js/adapters/queue-replay.js",
@@ -476,12 +524,6 @@
         "raw": 1498,
         "gzip": 544,
         "brotli": 461
-      },
-      {
-        "file": "public/gallery/stills/warehouse-overview.jpg",
-        "raw": 195190,
-        "gzip": 193068,
-        "brotli": 192114
       },
       {
         "file": "public/gallery/data/warehouse.json",
@@ -490,6 +532,12 @@
         "brotli": 16264
       },
       {
+        "file": "public/gallery/stills/warehouse-overview.jpg",
+        "raw": 195145,
+        "gzip": 193006,
+        "brotli": 192094
+      },
+      {
         "file": "public/gallery/js/core/webgl.js",
         "raw": 415,
         "gzip": 295,
@@ -503,15 +551,15 @@
       },
       {
         "file": "public/gallery/js/core/viewer.js",
-        "raw": 7780,
-        "gzip": 3044,
-        "brotli": 2675
+        "raw": 8095,
+        "gzip": 3177,
+        "brotli": 2783
       },
       {
         "file": "public/gallery/js/scenes/warehouse.js",
-        "raw": 17861,
-        "gzip": 6056,
-        "brotli": 5387
+        "raw": 17918,
+        "gzip": 6078,
+        "brotli": 5408
       },
       {
         "file": "public/gallery/js/core/materials.js",
@@ -521,23 +569,41 @@
       },
       {
         "file": "public/gallery/js/core/parts.js",
-        "raw": 21187,
-        "gzip": 6764,
-        "brotli": 5975
+        "raw": 21875,
+        "gzip": 7048,
+        "brotli": 6240
       },
       {
         "file": "public/gallery/js/core/roof-visibility.js",
         "raw": 376,
         "gzip": 264,
         "brotli": 199
+      },
+      {
+        "file": "public/gallery/js/core/cad.js",
+        "raw": 3504,
+        "gzip": 1655,
+        "brotli": 1442
+      },
+      {
+        "file": "public/gallery/js/core/glb.js",
+        "raw": 10153,
+        "gzip": 3777,
+        "brotli": 3404
+      },
+      {
+        "file": "public/gallery/assets/stations.json",
+        "raw": 194,
+        "gzip": 169,
+        "brotli": 130
       }
     ]
   },
   "C automotive: first 3D view (fresh load)": {
     "total": {
-      "raw": 1416476,
-      "gzip": 543542,
-      "brotli": 490040
+      "raw": 1434150,
+      "gzip": 550687,
+      "brotli": 496316
     },
     "files": [
       {
@@ -547,28 +613,28 @@
         "brotli": 1323
       },
       {
-        "file": "public/gallery/css/gallery.css",
-        "raw": 882,
-        "gzip": 474,
-        "brotli": 361
-      },
-      {
         "file": "public/gallery/css/app.css",
         "raw": 6542,
         "gzip": 2083,
         "brotli": 1798
       },
       {
+        "file": "public/gallery/css/gallery.css",
+        "raw": 882,
+        "gzip": 474,
+        "brotli": 361
+      },
+      {
         "file": "public/gallery/stills/beverage-overview.jpg",
-        "raw": 132501,
-        "gzip": 119281,
-        "brotli": 117867
+        "raw": 132541,
+        "gzip": 119536,
+        "brotli": 118031
       },
       {
         "file": "public/gallery/js/app.js",
-        "raw": 15351,
-        "gzip": 5476,
-        "brotli": 4782
+        "raw": 17051,
+        "gzip": 5953,
+        "brotli": 5222
       },
       {
         "file": "public/gallery/js/scenes/registry.js",
@@ -578,15 +644,9 @@
       },
       {
         "file": "public/gallery/js/adapters/packaging.js",
-        "raw": 5663,
-        "gzip": 2386,
-        "brotli": 2072
-      },
-      {
-        "file": "public/gallery/js/scenes/cameras.js",
-        "raw": 1498,
-        "gzip": 544,
-        "brotli": 461
+        "raw": 6542,
+        "gzip": 2689,
+        "brotli": 2344
       },
       {
         "file": "public/gallery/js/adapters/queue-replay.js",
@@ -595,10 +655,16 @@
         "brotli": 915
       },
       {
+        "file": "public/gallery/js/scenes/cameras.js",
+        "raw": 1498,
+        "gzip": 544,
+        "brotli": 461
+      },
+      {
         "file": "public/gallery/stills/automotive-overview.jpg",
-        "raw": 127872,
-        "gzip": 125571,
-        "brotli": 124716
+        "raw": 127778,
+        "gzip": 125565,
+        "brotli": 124667
       },
       {
         "file": "public/gallery/data/automotive.json",
@@ -620,15 +686,15 @@
       },
       {
         "file": "public/gallery/js/core/viewer.js",
-        "raw": 7780,
-        "gzip": 3044,
-        "brotli": 2675
+        "raw": 8095,
+        "gzip": 3177,
+        "brotli": 2783
       },
       {
         "file": "public/gallery/js/scenes/automotive.js",
-        "raw": 15987,
-        "gzip": 5419,
-        "brotli": 4806
+        "raw": 16282,
+        "gzip": 5517,
+        "brotli": 4906
       },
       {
         "file": "public/gallery/js/core/materials.js",
@@ -644,9 +710,27 @@
       },
       {
         "file": "public/gallery/js/core/parts.js",
-        "raw": 21187,
-        "gzip": 6764,
-        "brotli": 5975
+        "raw": 21875,
+        "gzip": 7048,
+        "brotli": 6240
+      },
+      {
+        "file": "public/gallery/js/core/cad.js",
+        "raw": 3504,
+        "gzip": 1655,
+        "brotli": 1442
+      },
+      {
+        "file": "public/gallery/js/core/glb.js",
+        "raw": 10153,
+        "gzip": 3777,
+        "brotli": 3404
+      },
+      {
+        "file": "public/gallery/assets/stations.json",
+        "raw": 194,
+        "gzip": 169,
+        "brotli": 130
       }
     ]
   }

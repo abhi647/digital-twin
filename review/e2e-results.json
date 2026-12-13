@@ -1,8 +1,8 @@
 {
-  "browser": "Chromium (Playwright) chromium with SwiftShader WebGL",
+  "browser": "chromium 158.0.8127.88 (Playwright, headless, SwiftShader WebGL)",
   "viewports": [
     "1440x900 @2x",
-    "Pixel 7 emulation"
+    "pixel7"
   ],
   "results": [
     {
@@ -81,9 +81,14 @@
       "detail": ""
     },
     {
+      "name": "API run opened by ID downloads only the replay seed trace",
+      "ok": true,
+      "detail": "12 API requests"
+    },
+    {
       "name": "API run opened by ID: viewer, JSON and CSV agree",
       "ok": true,
-      "detail": "run 8ed24459-3322-4272-8650-6f59eca08a31: viewer 3,707, 750 s labeler blocked"
+      "detail": "run 8de241bf-6ce3-492f-af31-daa48b87a1e5: viewer 3,707, 750 s labeler blocked"
     },
     {
       "name": "mixed sources flagged as not comparable",
@@ -147,6 +152,31 @@
     },
     {
       "name": "low-spec mode",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "WebGL context loss: poster and note shown, results unchanged",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "customer GLB replaces every case-packer placement; metrics identical",
+      "ok": true,
+      "detail": "[{\"stationId\":\"case-packer\",\"glb\":\"models/sample-case-packer.glb\",\"placements\":3,\"triangles\":120,\"sizeMetres\":[5.536,2.32,2]}]"
+    },
+    {
+      "name": "missing station manifest keeps parametric stations, no errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no console errors with customer CAD",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "still renderer works under the CSP and shows the model frame",
       "ok": true,
       "detail": ""
     }

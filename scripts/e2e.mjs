@@ -18,6 +18,7 @@ const engine = pw[BROWSER]; if (!engine) throw new Error(`unknown BROWSER ${BROW
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const shots = path.join(root, BROWSER === 'chromium' ? 'review/screenshots' : `review/screenshots-${BROWSER}`); fs.mkdirSync(shots, { recursive: true })
 const port = 3400 + Math.floor(Math.random() * 400), base = `http://127.0.0.1:${port}`
+fs.mkdirSync(path.join(root, 'data'), { recursive: true }) // absent in a fresh checkout
 const dataDir = fs.mkdtempSync(path.join(root, 'data/e2e-'))
 const server = spawn(process.execPath, ['src/server.js'], { cwd: root, env: { ...process.env, PORT: String(port), TWIN_DATA_DIR: dataDir }, stdio: 'ignore' })
 await new Promise((r) => setTimeout(r, 900))

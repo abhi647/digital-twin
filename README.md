@@ -10,6 +10,7 @@ A standalone, synthetic operations workbench for the decision: can a fictional b
 - Versioned JSON/CSV API, polling, paginated events, strict input bounds, and OpenAPI.
 - Detailed Airsup 3D packaging hall with enclosed filler, vision labeler, guarded case packer, fenced palletizing robot, operators, conveyors, cases, safety infrastructure, three camera presets, and trace playback. A 2D fallback remains available when WebGL is unavailable.
 - Standalone HTTP-to-CSV integration example and ERP staging schema.
+- **Review gallery** at `/gallery/` with three synthetic scenes for the Digital Twin & Simulation service page: A beverage packaging (interactive simulation on the same Airsup engine and results API), B fulfilment warehouse and C automotive components (scenario replays from a small seeded queue model). See [`public/gallery/README.md`](public/gallery/README.md) for run commands, the embed path, licences and how to substitute customer layouts and data.
 
 This is a synthetic engineering demonstrator, not a validated customer twin. Customer use requires measured cycle-time distributions, failure/repair histories, yields, buffer definitions, shift calendars, material-accounting reconciliation, site acceptance criteria, and security/integration review.
 
@@ -20,9 +21,10 @@ Requires Node 22.5+ (uses built-in SQLite).
 ```sh
 npm test
 npm start
+node scripts/e2e.mjs        # browser end-to-end check of the gallery (Playwright + Chromium)
 ```
 
-Open `http://127.0.0.1:3000` in a WebGL-capable browser. Data is stored in `data/runs.sqlite`. Override with `TWIN_DATA_DIR`; bind externally only deliberately with `HOST=0.0.0.0`.
+Open `http://127.0.0.1:3000` for the workbench or `http://127.0.0.1:3000/gallery/` for the review gallery. Data is stored in `data/runs.sqlite`. Override with `TWIN_DATA_DIR`; bind externally only deliberately with `HOST=0.0.0.0`.
 
 ## API quick start
 

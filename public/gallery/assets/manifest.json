@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "units": "metres, Y up, Z towards the viewer in the overview camera",
+  "policy": "Every mesh and texture in the gallery is generated at runtime in the browser from code in this repository. No third-party models, scans, HDRIs, photographs or texture packs are downloaded.",
+  "runtime": [
+    { "file": "public/vendor/three.bundle.js", "what": "three.js r185 plus addons (EffectComposer, GTAOPass, SMAAPass, OutputPass, RoomEnvironment, OrbitControls, RoundedBoxGeometry, BufferGeometryUtils), copied unchanged from AirsupHQ/factory-skill@9fde7554e6a30e77ea1008dec08f2ba8d8d37f27 vendor/three.bundle.js", "licence": "MIT", "notice": "vendor/LICENSE-three.txt" },
+    { "file": "public/engine/airsup-des.js", "what": "Airsup Factory Skill discrete-event engine runtime/des.js, byte-identical (sha256 69deca5ece6e07228f632271ef307dd027ec795e4ad47a816d861491710f5779)", "licence": "MIT", "notice": "vendor/LICENSE-Airsup.txt" }
+  ],
+  "geometry": {
+    "source": "built locally",
+    "licence": "Same as this repository (Seven Billion Analytics); no third-party geometry",
+    "modules": {
+      "public/gallery/js/core/parts.js": "Parametric parts: roller conveyors (rollers, side frames, legs), bottle conveyors, accumulation tables, guard and mesh-fence runs, control cabinets, HMI pendants, stack lights, static six-axis robot, columns, floor markings, hall walls and doors, roof trusses and high-bay lights, pallet racks with pick faces, EUR pallet, 330 ml bottle (lathe), 0.40 x 0.245 x 0.27 m carton",
+      "public/gallery/js/scenes/beverage.js": "Packaging hall 64 x 30 m: enclosed filler, labeler with vision tunnel, guarded case packer (single or two parallel with splitter and merge), fenced palletizer cell, stretch wrapper, staging lanes, MCC room",
+      "public/gallery/js/scenes/warehouse.js": "Fulfilment hall 52 x 30 m: six marked aisles of pallet racks with pick faces, manual pick carts, queue roller lanes with totes, three or four pack benches, roll cages, dispatch staging and trailer",
+      "public/gallery/js/scenes/automotive.js": "Components hall 40 x 24 m: fenced assembly cell with static robot, eight-slot roller transfer, cross transfer, one or two glazed end-of-line test bays, repair hold, outbound conveyor and KLT dollies"
+    }
+  },
+  "textures": {
+    "source": "generated on a 2D canvas at runtime (public/gallery/js/core/materials.js)",
+    "budget": { "high": 1024, "medium": 512, "low": 256, "unit": "px, longest side, per texture" },
+    "maps": ["concrete floor tile (6 m joint bay)", "brushed-metal roughness", "cardboard with tape and label", "wire-mesh alpha", "wall cladding panel", "bottle label band", "HMI screen", "contact shadow"],
+    "environment": "three.js RoomEnvironment (procedural, MIT), prefiltered with PMREM"
+  },
+  "stills": {
+    "public/gallery/stills/*-overview.jpg": "Posters shown before the 3D viewer loads and as the no-WebGL fallback; rendered from the shipped scenes by scripts/render-stills.mjs",
+    "review/stills/*.jpg": "2560 x 1440 review stills rendered from the shipped scenes by scripts/render-stills.mjs"
+  },
+  "notUsed": "NVIDIA Omniverse, RTX features or NVIDIA assets. The NVIDIA industrial-facility page was a visual reference only."
+}

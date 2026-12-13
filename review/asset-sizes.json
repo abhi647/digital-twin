@@ -1,0 +1,653 @@
+{
+  "first-view-poster-only (all scenes share this shell)": {
+    "total": {
+      "raw": 2890636,
+      "gzip": 249602,
+      "brotli": 213750
+    },
+    "files": [
+      {
+        "file": "public/gallery/index.html",
+        "raw": 4392,
+        "gzip": 1724,
+        "brotli": 1323
+      },
+      {
+        "file": "public/gallery/css/gallery.css",
+        "raw": 882,
+        "gzip": 474,
+        "brotli": 361
+      },
+      {
+        "file": "public/gallery/css/app.css",
+        "raw": 6542,
+        "gzip": 2083,
+        "brotli": 1798
+      },
+      {
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132501,
+        "gzip": 119281,
+        "brotli": 117867
+      },
+      {
+        "file": "public/gallery/js/app.js",
+        "raw": 15351,
+        "gzip": 5476,
+        "brotli": 4782
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 5663,
+        "gzip": 2386,
+        "brotli": 2072
+      },
+      {
+        "file": "public/gallery/js/scenes/registry.js",
+        "raw": 17373,
+        "gzip": 5270,
+        "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/queue-replay.js",
+        "raw": 2855,
+        "gzip": 1050,
+        "brotli": 915
+      },
+      {
+        "file": "public/gallery/js/scenes/cameras.js",
+        "raw": 1498,
+        "gzip": 544,
+        "brotli": 461
+      },
+      {
+        "file": "public/gallery/data/beverage/second-case-packer.json",
+        "raw": 904804,
+        "gzip": 37740,
+        "brotli": 27140
+      },
+      {
+        "file": "public/gallery/data/beverage/faster-filler.json",
+        "raw": 899663,
+        "gzip": 36706,
+        "brotli": 26238
+      },
+      {
+        "file": "public/gallery/data/beverage/baseline.json",
+        "raw": 898697,
+        "gzip": 36573,
+        "brotli": 25916
+      },
+      {
+        "file": "public/gallery/js/core/webgl.js",
+        "raw": 415,
+        "gzip": 295,
+        "brotli": 224
+      }
+    ]
+  },
+  "A beverage: first 3D view": {
+    "total": {
+      "raw": 3828565,
+      "gzip": 513353,
+      "brotli": 434007
+    },
+    "files": [
+      {
+        "file": "public/gallery/index.html",
+        "raw": 4392,
+        "gzip": 1724,
+        "brotli": 1323
+      },
+      {
+        "file": "public/gallery/css/gallery.css",
+        "raw": 882,
+        "gzip": 474,
+        "brotli": 361
+      },
+      {
+        "file": "public/gallery/css/app.css",
+        "raw": 6542,
+        "gzip": 2083,
+        "brotli": 1798
+      },
+      {
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132501,
+        "gzip": 119281,
+        "brotli": 117867
+      },
+      {
+        "file": "public/gallery/js/app.js",
+        "raw": 15351,
+        "gzip": 5476,
+        "brotli": 4782
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 5663,
+        "gzip": 2386,
+        "brotli": 2072
+      },
+      {
+        "file": "public/gallery/js/scenes/registry.js",
+        "raw": 17373,
+        "gzip": 5270,
+        "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/queue-replay.js",
+        "raw": 2855,
+        "gzip": 1050,
+        "brotli": 915
+      },
+      {
+        "file": "public/gallery/js/scenes/cameras.js",
+        "raw": 1498,
+        "gzip": 544,
+        "brotli": 461
+      },
+      {
+        "file": "public/gallery/data/beverage/second-case-packer.json",
+        "raw": 904804,
+        "gzip": 37740,
+        "brotli": 27140
+      },
+      {
+        "file": "public/gallery/data/beverage/faster-filler.json",
+        "raw": 899663,
+        "gzip": 36706,
+        "brotli": 26238
+      },
+      {
+        "file": "public/gallery/data/beverage/baseline.json",
+        "raw": 898697,
+        "gzip": 36573,
+        "brotli": 25916
+      },
+      {
+        "file": "public/gallery/js/core/webgl.js",
+        "raw": 415,
+        "gzip": 295,
+        "brotli": 224
+      },
+      {
+        "file": "public/vendor/three.bundle.js",
+        "raw": 870440,
+        "gzip": 241889,
+        "brotli": 201011
+      },
+      {
+        "file": "public/gallery/js/core/viewer.js",
+        "raw": 7780,
+        "gzip": 3044,
+        "brotli": 2675
+      },
+      {
+        "file": "public/gallery/js/scenes/beverage.js",
+        "raw": 27526,
+        "gzip": 8630,
+        "brotli": 7578
+      },
+      {
+        "file": "public/gallery/js/core/materials.js",
+        "raw": 10620,
+        "gzip": 3160,
+        "brotli": 2819
+      },
+      {
+        "file": "public/gallery/js/core/parts.js",
+        "raw": 21187,
+        "gzip": 6764,
+        "brotli": 5975
+      },
+      {
+        "file": "public/gallery/js/core/roof-visibility.js",
+        "raw": 376,
+        "gzip": 264,
+        "brotli": 199
+      }
+    ]
+  },
+  "A beverage: after interactions": {
+    "total": {
+      "raw": 3873677,
+      "gzip": 529497,
+      "brotli": 448205
+    },
+    "files": [
+      {
+        "file": "public/gallery/index.html",
+        "raw": 4392,
+        "gzip": 1724,
+        "brotli": 1323
+      },
+      {
+        "file": "public/gallery/css/gallery.css",
+        "raw": 882,
+        "gzip": 474,
+        "brotli": 361
+      },
+      {
+        "file": "public/gallery/css/app.css",
+        "raw": 6542,
+        "gzip": 2083,
+        "brotli": 1798
+      },
+      {
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132501,
+        "gzip": 119281,
+        "brotli": 117867
+      },
+      {
+        "file": "public/gallery/js/app.js",
+        "raw": 15351,
+        "gzip": 5476,
+        "brotli": 4782
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 5663,
+        "gzip": 2386,
+        "brotli": 2072
+      },
+      {
+        "file": "public/gallery/js/scenes/registry.js",
+        "raw": 17373,
+        "gzip": 5270,
+        "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/queue-replay.js",
+        "raw": 2855,
+        "gzip": 1050,
+        "brotli": 915
+      },
+      {
+        "file": "public/gallery/js/scenes/cameras.js",
+        "raw": 1498,
+        "gzip": 544,
+        "brotli": 461
+      },
+      {
+        "file": "public/gallery/data/beverage/second-case-packer.json",
+        "raw": 904804,
+        "gzip": 37740,
+        "brotli": 27140
+      },
+      {
+        "file": "public/gallery/data/beverage/faster-filler.json",
+        "raw": 899663,
+        "gzip": 36706,
+        "brotli": 26238
+      },
+      {
+        "file": "public/gallery/data/beverage/baseline.json",
+        "raw": 898697,
+        "gzip": 36573,
+        "brotli": 25916
+      },
+      {
+        "file": "public/gallery/js/core/webgl.js",
+        "raw": 415,
+        "gzip": 295,
+        "brotli": 224
+      },
+      {
+        "file": "public/vendor/three.bundle.js",
+        "raw": 870440,
+        "gzip": 241889,
+        "brotli": 201011
+      },
+      {
+        "file": "public/gallery/js/core/viewer.js",
+        "raw": 7780,
+        "gzip": 3044,
+        "brotli": 2675
+      },
+      {
+        "file": "public/gallery/js/scenes/beverage.js",
+        "raw": 27526,
+        "gzip": 8630,
+        "brotli": 7578
+      },
+      {
+        "file": "public/gallery/js/core/materials.js",
+        "raw": 10620,
+        "gzip": 3160,
+        "brotli": 2819
+      },
+      {
+        "file": "public/gallery/js/core/parts.js",
+        "raw": 21187,
+        "gzip": 6764,
+        "brotli": 5975
+      },
+      {
+        "file": "public/gallery/js/core/roof-visibility.js",
+        "raw": 376,
+        "gzip": 264,
+        "brotli": 199
+      },
+      {
+        "file": "public/gallery/js/worker.js",
+        "raw": 698,
+        "gzip": 422,
+        "brotli": 344
+      },
+      {
+        "file": "public/engine/fixtures.js",
+        "raw": 2095,
+        "gzip": 974,
+        "brotli": 837
+      },
+      {
+        "file": "public/engine/packaging-model.js",
+        "raw": 8854,
+        "gzip": 3377,
+        "brotli": 2984
+      },
+      {
+        "file": "public/engine/queue-model.js",
+        "raw": 12534,
+        "gzip": 4367,
+        "brotli": 3842
+      },
+      {
+        "file": "public/engine/airsup-des.js",
+        "raw": 20931,
+        "gzip": 7004,
+        "brotli": 6191
+      }
+    ]
+  },
+  "B warehouse: first 3D view after switching": {
+    "total": {
+      "raw": 435422,
+      "gzip": 227253,
+      "brotli": 213765
+    },
+    "files": [
+      {
+        "file": "public/gallery/stills/warehouse-overview.jpg",
+        "raw": 195190,
+        "gzip": 193068,
+        "brotli": 192114
+      },
+      {
+        "file": "public/gallery/data/warehouse.json",
+        "raw": 222371,
+        "gzip": 28129,
+        "brotli": 16264
+      },
+      {
+        "file": "public/gallery/js/scenes/warehouse.js",
+        "raw": 17861,
+        "gzip": 6056,
+        "brotli": 5387
+      }
+    ]
+  },
+  "C automotive: first 3D view after switching": {
+    "total": {
+      "raw": 318601,
+      "gzip": 149838,
+      "brotli": 142905
+    },
+    "files": [
+      {
+        "file": "public/gallery/stills/automotive-overview.jpg",
+        "raw": 127872,
+        "gzip": 125571,
+        "brotli": 124716
+      },
+      {
+        "file": "public/gallery/data/automotive.json",
+        "raw": 174742,
+        "gzip": 18848,
+        "brotli": 13383
+      },
+      {
+        "file": "public/gallery/js/scenes/automotive.js",
+        "raw": 15987,
+        "gzip": 5419,
+        "brotli": 4806
+      }
+    ]
+  },
+  "B warehouse: first 3D view (fresh load)": {
+    "total": {
+      "raw": 1533297,
+      "gzip": 620957,
+      "brotli": 560900
+    },
+    "files": [
+      {
+        "file": "public/gallery/index.html",
+        "raw": 4392,
+        "gzip": 1724,
+        "brotli": 1323
+      },
+      {
+        "file": "public/gallery/css/gallery.css",
+        "raw": 882,
+        "gzip": 474,
+        "brotli": 361
+      },
+      {
+        "file": "public/gallery/css/app.css",
+        "raw": 6542,
+        "gzip": 2083,
+        "brotli": 1798
+      },
+      {
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132501,
+        "gzip": 119281,
+        "brotli": 117867
+      },
+      {
+        "file": "public/gallery/js/app.js",
+        "raw": 15351,
+        "gzip": 5476,
+        "brotli": 4782
+      },
+      {
+        "file": "public/gallery/js/scenes/registry.js",
+        "raw": 17373,
+        "gzip": 5270,
+        "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 5663,
+        "gzip": 2386,
+        "brotli": 2072
+      },
+      {
+        "file": "public/gallery/js/adapters/queue-replay.js",
+        "raw": 2855,
+        "gzip": 1050,
+        "brotli": 915
+      },
+      {
+        "file": "public/gallery/js/scenes/cameras.js",
+        "raw": 1498,
+        "gzip": 544,
+        "brotli": 461
+      },
+      {
+        "file": "public/gallery/stills/warehouse-overview.jpg",
+        "raw": 195190,
+        "gzip": 193068,
+        "brotli": 192114
+      },
+      {
+        "file": "public/gallery/data/warehouse.json",
+        "raw": 222371,
+        "gzip": 28129,
+        "brotli": 16264
+      },
+      {
+        "file": "public/gallery/js/core/webgl.js",
+        "raw": 415,
+        "gzip": 295,
+        "brotli": 224
+      },
+      {
+        "file": "public/vendor/three.bundle.js",
+        "raw": 870440,
+        "gzip": 241889,
+        "brotli": 201011
+      },
+      {
+        "file": "public/gallery/js/core/viewer.js",
+        "raw": 7780,
+        "gzip": 3044,
+        "brotli": 2675
+      },
+      {
+        "file": "public/gallery/js/scenes/warehouse.js",
+        "raw": 17861,
+        "gzip": 6056,
+        "brotli": 5387
+      },
+      {
+        "file": "public/gallery/js/core/materials.js",
+        "raw": 10620,
+        "gzip": 3160,
+        "brotli": 2819
+      },
+      {
+        "file": "public/gallery/js/core/parts.js",
+        "raw": 21187,
+        "gzip": 6764,
+        "brotli": 5975
+      },
+      {
+        "file": "public/gallery/js/core/roof-visibility.js",
+        "raw": 376,
+        "gzip": 264,
+        "brotli": 199
+      }
+    ]
+  },
+  "C automotive: first 3D view (fresh load)": {
+    "total": {
+      "raw": 1416476,
+      "gzip": 543542,
+      "brotli": 490040
+    },
+    "files": [
+      {
+        "file": "public/gallery/index.html",
+        "raw": 4392,
+        "gzip": 1724,
+        "brotli": 1323
+      },
+      {
+        "file": "public/gallery/css/gallery.css",
+        "raw": 882,
+        "gzip": 474,
+        "brotli": 361
+      },
+      {
+        "file": "public/gallery/css/app.css",
+        "raw": 6542,
+        "gzip": 2083,
+        "brotli": 1798
+      },
+      {
+        "file": "public/gallery/stills/beverage-overview.jpg",
+        "raw": 132501,
+        "gzip": 119281,
+        "brotli": 117867
+      },
+      {
+        "file": "public/gallery/js/app.js",
+        "raw": 15351,
+        "gzip": 5476,
+        "brotli": 4782
+      },
+      {
+        "file": "public/gallery/js/scenes/registry.js",
+        "raw": 17373,
+        "gzip": 5270,
+        "brotli": 4653
+      },
+      {
+        "file": "public/gallery/js/adapters/packaging.js",
+        "raw": 5663,
+        "gzip": 2386,
+        "brotli": 2072
+      },
+      {
+        "file": "public/gallery/js/scenes/cameras.js",
+        "raw": 1498,
+        "gzip": 544,
+        "brotli": 461
+      },
+      {
+        "file": "public/gallery/js/adapters/queue-replay.js",
+        "raw": 2855,
+        "gzip": 1050,
+        "brotli": 915
+      },
+      {
+        "file": "public/gallery/stills/automotive-overview.jpg",
+        "raw": 127872,
+        "gzip": 125571,
+        "brotli": 124716
+      },
+      {
+        "file": "public/gallery/data/automotive.json",
+        "raw": 174742,
+        "gzip": 18848,
+        "brotli": 13383
+      },
+      {
+        "file": "public/gallery/js/core/webgl.js",
+        "raw": 415,
+        "gzip": 295,
+        "brotli": 224
+      },
+      {
+        "file": "public/vendor/three.bundle.js",
+        "raw": 870440,
+        "gzip": 241889,
+        "brotli": 201011
+      },
+      {
+        "file": "public/gallery/js/core/viewer.js",
+        "raw": 7780,
+        "gzip": 3044,
+        "brotli": 2675
+      },
+      {
+        "file": "public/gallery/js/scenes/automotive.js",
+        "raw": 15987,
+        "gzip": 5419,
+        "brotli": 4806
+      },
+      {
+        "file": "public/gallery/js/core/materials.js",
+        "raw": 10620,
+        "gzip": 3160,
+        "brotli": 2819
+      },
+      {
+        "file": "public/gallery/js/core/roof-visibility.js",
+        "raw": 376,
+        "gzip": 264,
+        "brotli": 199
+      },
+      {
+        "file": "public/gallery/js/core/parts.js",
+        "raw": 21187,
+        "gzip": 6764,
+        "brotli": 5975
+      }
+    ]
+  }
+}

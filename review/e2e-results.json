@@ -1,0 +1,154 @@
+{
+  "browser": "Chromium (Playwright) chromium with SwiftShader WebGL",
+  "viewports": [
+    "1440x900 @2x",
+    "Pixel 7 emulation"
+  ],
+  "results": [
+    {
+      "name": "poster shown before viewer",
+      "ok": true,
+      "detail": "three.js not requested on first view"
+    },
+    {
+      "name": "viewer lazy-loads on demand",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "seed 101 baseline: labeler blocked at 750 s (sampled)",
+      "ok": true,
+      "detail": "blocked; buffer 40 / 40 case-eq."
+    },
+    {
+      "name": "sampled playback holds previous 30 s sample",
+      "ok": true,
+      "detail": "t=749 shows sample 720"
+    },
+    {
+      "name": "viewer, saved JSON and CSV agree on 3,707 good cases",
+      "ok": true,
+      "detail": "viewer 3,707; csv 1.0.0,saved-beverage-baseline,baseline,101,3707,-893,74,12,case-packer"
+    },
+    {
+      "name": "scene buffer bound to model queue (24 bottles per case-eq.)",
+      "ok": true,
+      "detail": "labeler-to-case-packer instances 960 at 750 s; 960 at end"
+    },
+    {
+      "name": "camera presets do not change metrics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "overlays show model state, flow and bottleneck",
+      "ok": true,
+      "detail": "Filler running | Labeler blocked | Case packer running | Palletizer starved | 25/30 case-eq. · flowing | 40/40 case-eq. · full, flow stopped | 0/24 case-eq. · starved | Model bottleneck (whole run): Case packer"
+    },
+    {
+      "name": "overlays do not change metrics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "parallel scenario renders two packers and matches its run",
+      "ok": true,
+      "detail": "viewer 5,401, JSON 5401"
+    },
+    {
+      "name": "side-by-side batch table has all three scenarios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "play, pause and reset",
+      "ok": true,
+      "detail": "t after play 180"
+    },
+    {
+      "name": "browser run with override: visible and comparable",
+      "ok": true,
+      "detail": "Done: baseline median 3955 · faster-filler median 3915 · second-case-packer median 5489"
+    },
+    {
+      "name": "in-browser engine reproduces 3,707 for seed 101",
+      "ok": true,
+      "detail": "3707"
+    },
+    {
+      "name": "no console errors on A desktop",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "API run opened by ID: viewer, JSON and CSV agree",
+      "ok": true,
+      "detail": "run 8ed24459-3322-4272-8650-6f59eca08a31: viewer 3,707, 750 s labeler blocked"
+    },
+    {
+      "name": "mixed sources flagged as not comparable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "warehouse three-benches: replay end matches model (ordersDispatchedByCutoff)",
+      "ok": true,
+      "detail": "viewer 300, model 300"
+    },
+    {
+      "name": "warehouse four-benches: replay end matches model (ordersDispatchedByCutoff)",
+      "ok": true,
+      "detail": "viewer 357, model 357"
+    },
+    {
+      "name": "automotive one-test-bay: replay end matches model (unitsCleared)",
+      "ok": true,
+      "detail": "viewer 206, model 206"
+    },
+    {
+      "name": "automotive two-test-bays: replay end matches model (unitsCleared)",
+      "ok": true,
+      "detail": "viewer 345, model 345"
+    },
+    {
+      "name": "no console errors across scene switching",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no console errors on warehouse fresh load",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no console errors on automotive fresh load",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile beverage: loads 3D (medium quality), no horizontal overflow, no errors",
+      "ok": true,
+      "detail": "overflow 0px "
+    },
+    {
+      "name": "mobile warehouse: loads 3D (medium quality), no horizontal overflow, no errors",
+      "ok": true,
+      "detail": "overflow 0px "
+    },
+    {
+      "name": "mobile automotive: loads 3D (medium quality), no horizontal overflow, no errors",
+      "ok": true,
+      "detail": "overflow 0px "
+    },
+    {
+      "name": "no-WebGL fallback: poster, captions and model results, no 3D download",
+      "ok": true,
+      "detail": "good 3,707"
+    },
+    {
+      "name": "low-spec mode",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

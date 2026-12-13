@@ -6,7 +6,10 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "e2e": "node scripts/e2e.mjs",
+    "fixtures": "node scripts/build-fixtures.mjs",
+    "stills": "node scripts/render-stills.mjs"
   },
   "engines": { "node": ">=22.5" }
 }

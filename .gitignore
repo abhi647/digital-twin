@@ -2,3 +2,5 @@ data/*.sqlite*
 screenshots/*.png
 node_modules/
 .vercel
+data/e2e-*/
+data/stills-tmp/

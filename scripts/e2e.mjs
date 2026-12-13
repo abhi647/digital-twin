@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+// End-to-end check of the real local entry point (src/server.js -> /gallery/) in Chromium.
+//   node scripts/e2e.mjs            starts a throwaway server, writes review/screenshots and review/asset-sizes.json
+// Covers: poster-first lazy load, scene switching, camera presets (metrics unchanged), overlays,
+// transport (play/pause/reset/seek), scenario comparison, regression values (seed 101 baseline:
+// blocked labeler sample at 750 s, 3,707 good cases in viewer, JSON and CSV), browser runs,
+// results-API run opened by ID, no-WebGL fallback, low-spec mode, mobile layout, asset sizes.
+import { createRequire } from 'node:module'
+import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import zlib from 'node:zlib'
+import { fileURLToPath } from 'node:url'
+const require = createRequire(import.meta.url)
+const { chromium, devices } = require('playwright')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const shots = path.join(root, 'review/screenshots'); fs.mkdirSync(shots, { recursive: true })
+const port = 3400 + Math.floor(Math.random() * 400), base = `http://127.0.0.1:${port}`
+const dataDir = fs.mkdtempSync(path.join(root, 'data/e2e-'))
+const server = spawn(process.execPath, ['src/server.js'], { cwd: root, env: { ...process.env, PORT: String(port), TWIN_DATA_DIR: dataDir }, stdio: 'ignore' })
+await new Promise((r) => setTimeout(r, 900))
+
+const results = []
+const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`) }
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+
+async function open(url, ctxOpts = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }) {
+  const ctx = await browser.newContext(ctxOpts), page = await ctx.newPage()
+  const errors = [], requests = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
+  page.on('requestfinished', (r) => requests.push(new URL(r.url()).pathname))
+  await page.goto(base + url)
+  await page.waitForFunction(() => window.__gallery?.ctrl && document.querySelector('#replay dt'), null, { timeout: 60000 })
+  return { ctx, page, errors, requests }
+}
+const waitViewer = (page) => page.waitForFunction(() => window.__gallery?.viewer && !document.querySelector('#loading:not([hidden])'), null, { timeout: 180000 })
+const replayText = (page) => page.$eval('#replay', (e) => e.innerText)
+const kv = async (page, key) => page.$$eval('#replay dt', (dts, k) => { const i = dts.findIndex((d) => d.textContent === k); return i < 0 ? null : dts[i].nextElementSibling.innerText }, key)
+const seek = (page, t) => page.$eval('#seek', (e, v) => { e.value = v; e.dispatchEvent(new Event('input')) }, t)
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+const gz = (p) => { const b = fs.readFileSync(p); return { raw: b.length, gzip: zlib.gzipSync(b, { level: 9 }).length, brotli: zlib.brotliCompressSync(b).length } }
+const fileFor = (u0) => { const u = u0.endsWith('/') ? u0 + 'index.html' : u0; const rel = u.startsWith('/gallery/') || u.startsWith('/vendor/') || u.startsWith('/engine/') ? path.join(root, 'public', u) : null; return rel && fs.existsSync(rel) && fs.statSync(rel).isFile() ? rel : null }
+const sizes = {}
+function measure(label, requests) { const files = [...new Set(requests)].map(fileFor).filter(Boolean); const per = files.map((f) => ({ file: path.relative(root, f), ...gz(f) })); const tot = per.reduce((a, x) => ({ raw: a.raw + x.raw, gzip: a.gzip + x.gzip, brotli: a.brotli + x.brotli }), { raw: 0, gzip: 0, brotli: 0 }); sizes[label] = { total: tot, files: per }; return tot }
+
+try {
+  /* ---------- A: desktop, poster first, lazy viewer ---------- */
+  const A = await open('/gallery/?scene=beverage')
+  await A.page.waitForFunction(() => document.querySelector('#poster').complete && document.querySelector('#poster').naturalWidth > 0)
+  check('poster shown before viewer', !(await A.page.evaluate(() => !!window.THREE)) && !A.requests.some((r) => r.includes('three.bundle')), 'three.js not requested on first view')
+  measure('first-view-poster-only (all scenes share this shell)', A.requests)
+  await A.page.screenshot({ path: path.join(shots, 'desktop-1440-A-poster-first.png') })
+  const reqBefore = A.requests.length
+  await A.page.click('#load3d'); await waitViewer(A.page); await settle(A.page)
+  check('viewer lazy-loads on demand', A.requests.slice(reqBefore).some((r) => r.includes('three.bundle')))
+  measure('A beverage: first 3D view', A.requests)
+  // regression: seed 101 baseline, blocked labeler at 750 s, 3,707 at the end
+  await seek(A.page, 750); await settle(A.page)
+  const lab750 = await kv(A.page, 'Labeler'), buf750 = await kv(A.page, 'Labeler → packer buffer')
+  check('seed 101 baseline: labeler blocked at 750 s (sampled)', /blocked/.test(lab750), `${lab750}; buffer ${buf750}`)
+  const frame749 = await A.page.evaluate(() => window.__gallery.ctrl.seek(749).t)
+  check('sampled playback holds previous 30 s sample', frame749 === 720, `t=749 shows sample ${frame749}`)
+  await seek(A.page, 28800); await settle(A.page)
+  const endGood = await kv(A.page, 'Good cases so far')
+  const json = await (await fetch(`${base}/gallery/data/beverage/baseline.json`)).json()
+  const csv = await (await fetch(`${base}/gallery/data/beverage/baseline.csv`)).text()
+  const csvRow = csv.split('\n').find((l) => l.split(',')[3] === '101')
+  check('viewer, saved JSON and CSV agree on 3,707 good cases', endGood === '3,707' && json.perSeed.find((p) => p.seed === 101).goodCases === 3707 && csvRow?.split(',')[4] === '3707', `viewer ${endGood}; csv ${csvRow}`)
+  const scene3dCount = await A.page.evaluate(() => { const r = window.__gallery.scene.root; return r.getObjectByName('model-bound').children.find((m) => m.isInstancedMesh && m.userData.bufferId === 'labeler-to-case-packer')?.count })
+  await seek(A.page, 750); await settle(A.page)
+  const bottles750 = await A.page.evaluate(() => window.__gallery.scene.root.getObjectByName('model-bound').children.find((m) => m.isInstancedMesh && m.userData.bufferId === 'labeler-to-case-packer').count)
+  check('scene buffer bound to model queue (24 bottles per case-eq.)', bottles750 === 40 * 24, `labeler-to-case-packer instances ${bottles750} at 750 s; ${scene3dCount} at end`)
+  // camera presets never change metrics
+  const before = { replay: await replayText(A.page), batch: await A.page.$eval('#batch', (e) => e.innerHTML), frame: JSON.stringify(await A.page.evaluate(() => window.__gallery.ctrl.seek(750))) }
+  for (const cam of ['floor', 'top', 'packer', 'overview']) { await A.page.click(`.cams button[data-cam=${cam}]`); await settle(A.page); if (cam === 'packer') await A.page.screenshot({ path: path.join(shots, 'desktop-1440-A-casepacker-closeup.png') }) }
+  const after = { replay: await replayText(A.page), batch: await A.page.$eval('#batch', (e) => e.innerHTML), frame: JSON.stringify(await A.page.evaluate(() => window.__gallery.ctrl.seek(750))) }
+  check('camera presets do not change metrics', before.replay === after.replay && before.batch === after.batch && before.frame === after.frame)
+  // overlays
+  for (const ov of ['state', 'flow', 'bottleneck']) await A.page.check(`[data-ov=${ov}]`)
+  await settle(A.page)
+  const labels = await A.page.$$eval('.scene-label', (e) => e.map((x) => x.innerText))
+  check('overlays show model state, flow and bottleneck', labels.some((l) => /Labeler.*blocked/.test(l)) && labels.some((l) => /40\/40/.test(l)) && labels.some((l) => /bottleneck/i.test(l)), labels.join(' | '))
+  await A.page.screenshot({ path: path.join(shots, 'desktop-1440-A-overview-overlays-t750.png') })
+  const afterOv = await replayText(A.page)
+  check('overlays do not change metrics', afterOv === after.replay)
+  // scenario comparison: both packers rendered in the parallel scenario
+  await A.page.check('input[name=scenario][value=second-case-packer]'); await seek(A.page, 28800); await settle(A.page)
+  const par = await A.page.evaluate(() => ({ par: window.__gallery.scene.root.getObjectByName('packer-parallel').visible, single: window.__gallery.scene.root.getObjectByName('packer-single').visible, packers: window.__gallery.scene.root.getObjectByName('packer-parallel').children[0].children.length }))
+  const parGood = await kv(A.page, 'Good cases so far'), parJson = (await (await fetch(`${base}/gallery/data/beverage/second-case-packer.json`)).json()).perSeed.find((p) => p.seed === 101).goodCases
+  check('parallel scenario renders two packers and matches its run', par.par && !par.single && parGood === parJson.toLocaleString('en-GB'), `viewer ${parGood}, JSON ${parJson}`)
+  const cmp = await A.page.$eval('#batch', (e) => e.innerText)
+  check('side-by-side batch table has all three scenarios', /Baseline/.test(cmp) && /Faster filler/.test(cmp) && /Second case packer/.test(cmp))
+  await A.page.click('.cams button[data-cam=packer]'); await settle(A.page)
+  await A.page.screenshot({ path: path.join(shots, 'desktop-1440-A-parallel-packers.png') })
+  await A.page.click('.cams button[data-cam=overview]')
+  // transport
+  await A.page.check('input[name=scenario][value=baseline]'); await A.page.click('#reset'); await settle(A.page)
+  const t0 = await A.page.evaluate(() => window.__gallery.t)
+  await A.page.click('#play'); await A.page.waitForTimeout(1500); await A.page.$eval('#play', (b) => b.click())
+  const t1 = await A.page.evaluate(() => window.__gallery.t)
+  await A.page.click('#reset'); const t2 = await A.page.evaluate(() => window.__gallery.t)
+  check('play, pause and reset', t0 === 0 && t1 > 0 && t2 === 0, `t after play ${t1}`)
+  // interactive: run in this browser with a visible override, same seed set across scenarios
+  await A.page.fill('#r-seeds', '3'); await A.page.fill('#r-b2', '60'); await A.page.click('#r-run')
+  await A.page.waitForFunction(() => /Done|Error/.test(document.querySelector('#r-status')?.textContent || ''), null, { timeout: 120000 })
+  const status = await A.page.$eval('#r-status', (e) => e.textContent), badge = await A.page.$eval('#badge', (e) => e.innerText), inputs = await A.page.$eval('#inputs', (e) => e.innerText)
+  check('browser run with override: visible and comparable', /Done/.test(status) && /Overrides/.test(badge) && /bufferCases=60/.test(inputs) && /Same inputs across scenarios\s+yes/.test(inputs), status)
+  await A.page.click('#r-saved'); await A.page.waitForTimeout(300)
+  // browser engine equals saved run for seed 101 with default inputs
+  const same = await A.page.evaluate(async () => { const { runInBrowser } = await import('./js/adapters/packaging.js'); const r = await runInBrowser({ seeds: [101], replaySeed: 101 }); return r.results.baseline.perSeed[0].goodCases })
+  check('in-browser engine reproduces 3,707 for seed 101', same === 3707, String(same))
+  measure('A beverage: after interactions', A.requests)
+  check('no console errors on A desktop', A.errors.length === 0, A.errors.join(' | '))
+
+  /* ---------- results API: open a saved run by ID ---------- */
+  const post = await fetch(`${base}/api/v1/runs`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scenarioId: 'baseline', seeds: [101, 102] }) })
+  const { runId } = await post.json()
+  for (let i = 0; i < 100; i++) { const s = await (await fetch(`${base}/api/v1/runs/${runId}`)).json(); if (s.status === 'completed') break; await new Promise((r) => setTimeout(r, 100)) }
+  const apiJson = await (await fetch(`${base}/api/v1/runs/${runId}/results`)).json(), apiCsv = await (await fetch(`${base}/api/v1/runs/${runId}/results?format=csv`)).text()
+  const R = await open(`/gallery/?scene=beverage&run=${runId}&t=750`)
+  const rLab = await kv(R.page, 'Labeler'); await seek(R.page, 28800); const rGood = await kv(R.page, 'Good cases so far')
+  check('API run opened by ID: viewer, JSON and CSV agree', rGood === '3,707' && apiJson.perSeed[0].goodCases === 3707 && apiCsv.includes(`,101,3707,`) && /blocked/.test(rLab), `run ${runId}: viewer ${rGood}, 750 s labeler ${rLab}`)
+  const notComparable = await R.page.$eval('#inputs', (e) => e.innerText)
+  check('mixed sources flagged as not comparable', /NO — not comparable/.test(notComparable))
+  await R.ctx.close()
+
+  /* ---------- B and C: scene switching with the viewer loaded ---------- */
+  for (const [id, scen, metric, key] of [['warehouse', 'three-benches', 'ordersDispatchedByCutoff', 'Dispatched at cutoff'], ['automotive', 'one-test-bay', 'unitsCleared', 'Units cleared (passed)']]) {
+    const reqStart = A.requests.length
+    await A.page.click(`[data-scene=${id}]`)
+    await A.page.waitForFunction((s) => window.__gallery.sceneId === s && window.__gallery.viewer, id, { timeout: 180000 }); await settle(A.page)
+    measure(`${id === 'warehouse' ? 'B' : 'C'} ${id}: first 3D view after switching`, A.requests.slice(reqStart))
+    await A.page.screenshot({ path: path.join(shots, `desktop-1440-${id === 'warehouse' ? 'B' : 'C'}-${id}-overview.png`) })
+    const data = await (await fetch(`${base}/gallery/data/${id}.json`)).json()
+    for (const s of Object.keys(data.scenarios)) {
+      await A.page.check(`input[name=scenario][value=${s}]`); await seek(A.page, Number(await A.page.$eval('#seek', (e) => e.max))); await settle(A.page)
+      const v = await kv(A.page, key), m = data.scenarios[s].replay.metrics[metric]
+      check(`${id} ${s}: replay end matches model (${metric})`, v === m.toLocaleString('en-GB'), `viewer ${v}, model ${m}`)
+    }
+    await A.page.check(`input[name=scenario][value=${scen}]`)
+  }
+  check('no console errors across scene switching', A.errors.length === 0, A.errors.join(' | '))
+  await A.ctx.close()
+
+  /* ---------- first-view sizes per scene (fresh contexts) ---------- */
+  for (const id of ['warehouse', 'automotive']) { const P = await open(`/gallery/?scene=${id}&autoload=1`); await waitViewer(P.page); await settle(P.page); measure(`${id === 'warehouse' ? 'B' : 'C'} ${id}: first 3D view (fresh load)`, P.requests); await P.page.screenshot({ path: path.join(shots, `desktop-1440-${id === 'warehouse' ? 'B' : 'C'}-${id}-default.png`) }); check(`no console errors on ${id} fresh load`, P.errors.length === 0, P.errors.join(' | ')); await P.ctx.close() }
+
+  /* ---------- mobile ---------- */
+  for (const id of ['beverage', 'warehouse', 'automotive']) {
+    const M = await open(`/gallery/?scene=${id}`, { ...devices['Pixel 7'] })
+    await M.page.screenshot({ path: path.join(shots, `mobile-pixel7-${id}-poster.png`), fullPage: true })
+    await M.page.click('#load3d'); await waitViewer(M.page); await settle(M.page)
+    const q = await M.page.evaluate(() => window.__gallery.viewer.quality)
+    const overflow = await M.page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    await M.page.screenshot({ path: path.join(shots, `mobile-pixel7-${id}-3d.png`), fullPage: false })
+    check(`mobile ${id}: loads 3D (${q} quality), no horizontal overflow, no errors`, overflow <= 1 && M.errors.length === 0, `overflow ${overflow}px ${M.errors.join(' | ')}`)
+    await M.ctx.close()
+  }
+
+  /* ---------- no-WebGL fallback and low-spec ---------- */
+  const N = await open('/gallery/?scene=beverage&nowebgl=1')
+  await N.page.waitForSelector('#fallback')
+  await seek(N.page, 28800); const nGood = await kv(N.page, 'Good cases so far')
+  check('no-WebGL fallback: poster, captions and model results, no 3D download', (await N.page.isVisible('#poster')) && !(await N.page.isVisible('#load3d')) && nGood === '3,707' && !N.requests.some((r) => r.includes('three.bundle')), `good ${nGood}`)
+  await seek(N.page, 750); await N.page.screenshot({ path: path.join(shots, 'desktop-1440-A-no-webgl-fallback.png') }); await N.ctx.close()
+  const L = await open('/gallery/?scene=beverage&autoload=1&quality=low'); await waitViewer(L.page)
+  check('low-spec mode', (await L.page.evaluate(() => window.__gallery.viewer.quality)) === 'low' && !(await L.page.evaluate(() => window.__gallery.viewer.renderer.shadowMap.enabled)))
+  await L.page.screenshot({ path: path.join(shots, 'desktop-1440-A-low-spec.png') }); await L.ctx.close()
+} catch (e) { check('e2e run completed', false, e.stack) }
+finally {
+  await browser.close(); server.kill(); fs.rmSync(dataDir, { recursive: true, force: true })
+  fs.writeFileSync(path.join(root, 'review/asset-sizes.json'), JSON.stringify(sizes, null, 2) + '\n')
+  fs.writeFileSync(path.join(root, 'review/e2e-results.json'), JSON.stringify({ browser: `Chromium (Playwright) ${chromium.name()} with SwiftShader WebGL`, viewports: ['1440x900 @2x', 'Pixel 7 emulation'], results }, null, 2) + '\n')
+  for (const [k, v] of Object.entries(sizes)) console.log(`${k}: ${(v.total.gzip / 1024).toFixed(0)} KiB gzip, ${(v.total.brotli / 1024).toFixed(0)} KiB brotli, ${(v.total.raw / 1024).toFixed(0)} KiB raw`)
+  const failed = results.filter((r) => !r.ok).length; console.log(`\n${results.length - failed}/${results.length} checks passed`); process.exit(failed ? 1 : 0)
+}
